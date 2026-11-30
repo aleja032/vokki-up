@@ -1,6 +1,6 @@
 import type { AuthSessionBoundary } from '@/lib/auth/types';
 
-import type { Session, User } from '@supabase/supabase-js';
+import type { AuthError, Session, User } from '@supabase/supabase-js';
 import type { AuthCredentials, AuthResult, AuthSession } from './types';
 import { AUTH_SESSION_UPDATED_EVENT } from './events';
 import { getSupabaseBrowserClient } from '@/lib/supabase/browser-client';
@@ -32,8 +32,14 @@ function invalidCredentials(): AuthResult {
   };
 }
 
-function providerFailure(message: string): AuthResult {
-  return { ok: false, code: 'provider_error', message };
+function providerFailure({ message, code, status }: AuthError): AuthResult {
+  return {
+    ok: false,
+    code: 'provider_error',
+    message,
+    providerCode: code,
+    status
+  };
 }
 
 function notifySessionChange(): void {
@@ -60,7 +66,7 @@ export function createSupabaseAuthSessionBoundary(): AuthSessionBoundary | null 
         email: credentials.email.trim(),
         password: credentials.password
       });
-      if (error) return providerFailure(error.message);
+      if (error) return providerFailure(error);
       notifySessionChange();
       return {
         ok: true,
@@ -75,7 +81,7 @@ export function createSupabaseAuthSessionBoundary(): AuthSessionBoundary | null 
         email: credentials.email.trim(),
         password: credentials.password
       });
-      if (error) return providerFailure(error.message);
+      if (error) return providerFailure(error);
       notifySessionChange();
       return {
         ok: true,
@@ -86,7 +92,7 @@ export function createSupabaseAuthSessionBoundary(): AuthSessionBoundary | null 
 
     async signOut(): Promise<AuthResult> {
       const { error } = await supabase.auth.signOut();
-      if (error) return providerFailure(error.message);
+      if (error) return providerFailure(error);
       notifySessionChange();
       return {
         ok: true,

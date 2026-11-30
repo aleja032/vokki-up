@@ -1,16 +1,10 @@
 import { z } from 'zod';
-import { authValidationMessages } from './validation-messages';
+import { emailSchema } from './email.schema';
+import { passwordSchema } from './password.schema';
 
 export const loginSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .min(1, authValidationMessages.emailRequired)
-    .pipe(z.email(authValidationMessages.emailInvalid)),
-  password: z
-    .string()
-    .min(1, authValidationMessages.passwordRequired)
-    .min(8, authValidationMessages.passwordTooShort)
+  email: emailSchema,
+  password: passwordSchema
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;

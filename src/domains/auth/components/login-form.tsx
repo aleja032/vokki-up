@@ -1,5 +1,6 @@
 'use client';
 
+import type { AuthSubmitHandler } from '../hooks/resolve-submit-error.util';
 import { useLoginSubmit } from '../hooks/use-login-submit';
 import type { LoginInput } from '../login.schema';
 import { authMessages } from '../messages';
@@ -8,14 +9,12 @@ import { AuthForm } from './auth-form';
 import { AuthPasswordField } from './auth-password-field';
 
 type LoginFormProps = {
-  onLogin?: (input: LoginInput) => void | Promise<void>;
+  onLogin: AuthSubmitHandler<LoginInput>;
 };
 
 export function LoginForm({ onLogin }: LoginFormProps) {
   const messages = authMessages.login;
-  const { register, onSubmit, errors, isSubmitting } = useLoginSubmit({
-    onLogin
-  });
+  const { register, onSubmit, errors, isSubmitting } = useLoginSubmit(onLogin);
 
   return (
     <AuthForm

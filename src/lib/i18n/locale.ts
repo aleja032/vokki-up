@@ -35,11 +35,6 @@ const baseTranslations: Record<string, string> = {
   'Continuar sin cuenta': 'Continue without an account',
   'No pudimos iniciar sesión. Inténtalo de nuevo.':
     'We could not sign you in. Try again.',
-  'Revisando sesión…': 'Checking session…',
-  'Sesión iniciada': 'Signed in',
-  'Estás usando Vokki Up con esta cuenta.':
-    'You are using Vokki Up with this account.',
-  'Volver a aprender': 'Back to learning',
   'Cerrar sesión': 'Sign out',
   Notas: 'Notes',
   'Tus apuntes, sin tarjetas': 'Your notes, separate from cards',

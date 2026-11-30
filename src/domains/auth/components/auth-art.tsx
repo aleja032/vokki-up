@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { cn } from '@/lib/utils';
 import { authArtCards } from '../auth-art.data';
 import { authMessages } from '../messages';
 import './auth-art.css';
@@ -22,8 +23,8 @@ export function AuthArt() {
         <span className="auth-art__glow" />
         {authArtCards.map(card => (
           <span
-            className={`auth-art__card auth-art__card--${card.id}`}
-            key={card.id}
+            className={cn('auth-art__card', card.className)}
+            key={card.word}
           >
             <b className="auth-art__word">{card.word}</b>
             <i className="auth-art__meaning">{card.meaning}</i>

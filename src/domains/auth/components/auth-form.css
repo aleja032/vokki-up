@@ -16,6 +16,23 @@
   @apply m-0 rounded-(--radius-18) border border-solid border-(--coral) bg-(--red-soft) px-4 py-3 text-[14px] leading-[1.45] wrap-anywhere text-(--red-ink);
 }
 
+.auth-form__notice {
+  @apply m-0 text-[15px] leading-normal wrap-anywhere text-(--ink-soft) outline-none;
+}
+
+.auth-form__notice > strong {
+  @apply text-(--ink);
+}
+
+/* Quiet link between sign in and sign up: it never competes with the CTA. */
+.auth-switch {
+  @apply m-0 text-center text-[14px] text-(--ink-soft);
+}
+
+.auth-switch__link {
+  @apply inline-flex min-h-6 items-center font-bold text-(--indigo) underline;
+}
+
 .auth-field {
   @apply flex min-w-0 flex-col gap-2;
 }
@@ -43,7 +60,17 @@
 
 /* 16px keeps iOS from zooming the page when the keyboard opens. */
 .auth-field__input {
-  @apply h-12 w-full min-w-0 flex-1 border-0 bg-transparent p-0 text-[16px] font-semibold text-(--ink) outline-none placeholder:text-(--ink-faint);
+  @apply h-12 w-full min-w-0 flex-1 border-0 bg-transparent p-0 text-[16px] font-semibold text-(--ink) placeholder:text-(--ink-faint);
+}
+
+/* The box draws the focus ring. This outranks the global input outline; the
+   transparent one keeps focus visible in forced colors mode. */
+.auth-field__control .auth-field__input:focus-visible {
+  outline: none;
+}
+
+.auth-field__control:focus-within {
+  outline: 2px solid transparent;
 }
 
 .auth-field__toggle {

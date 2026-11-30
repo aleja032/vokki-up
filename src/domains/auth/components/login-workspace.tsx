@@ -1,35 +1,25 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import { getAuthSessionBoundary } from '@/lib/auth/session';
-import { useAuthSession } from '@/lib/auth/use-auth-session';
+import { getAuthErrorMessage } from '../auth-error-message.util';
+import { useGuestOnlySession } from '../hooks/use-guest-only-session';
 import type { LoginInput } from '../login.schema';
 import { authMessages } from '../messages';
 import { AuthLayout } from './auth-layout';
+import { AuthSwitchLink } from './auth-switch-link';
 import { LoginForm } from './login-form';
 
 export function LoginWorkspace() {
-  const router = useRouter();
-  const { session, isLoading, refreshSession } = useAuthSession();
+  const { isAuthenticated, isLoading, enterApp } = useGuestOnlySession();
   const messages = authMessages.login;
 
-  useEffect(() => {
-    if (session?.status === 'authenticated') {
-      router.replace('/');
-    }
-  }, [router, session]);
-
-  async function handleLogin({ email, password }: LoginInput) {
-    const result = await getAuthSessionBoundary().signIn({ email, password });
-    if (!result.ok) throw new Error(result.message);
-    await refreshSession();
-    router.replace('/');
+  async function handleLogin(input: LoginInput) {
+    const result = await getAuthSessionBoundary().signIn(input);
+    if (!result.ok) return getAuthErrorMessage(result, 'signIn');
+    await enterApp();
   }
 
-  if (session?.status === 'authenticated') {
-    return null;
-  }
+  if (isAuthenticated) return null;
 
   return (
     <AuthLayout
@@ -38,6 +28,11 @@ export function LoginWorkspace() {
       isBusy={isLoading}
     >
       <LoginForm onLogin={handleLogin} />
+      <AuthSwitchLink
+        prompt={messages.registerPrompt}
+        label={messages.registerLink}
+        href="/register"
+      />
     </AuthLayout>
   );
 }

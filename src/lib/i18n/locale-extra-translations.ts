@@ -12,6 +12,36 @@ export const extraTranslations: Record<string, string> = {
     'Five minutes a day keep your streak going.',
   'Funciona sin conexión, con o sin cuenta.':
     'Works offline, with or without an account.',
+  '¿No tienes cuenta?': 'No account yet?',
+  'Crear cuenta': 'Create account',
+  'Crea tu cuenta': 'Create your account',
+  'Confirmar contraseña': 'Confirm password',
+  'Repite tu contraseña': 'Repeat your password',
+  'Mínimo 8 caracteres.': 'At least 8 characters.',
+  'Creando tu cuenta…': 'Creating your account…',
+  '¿Ya tienes cuenta?': 'Already have an account?',
+  'Revisa tu correo': 'Check your email',
+  'Falta un paso para activar tu cuenta.':
+    'One step left to activate your account.',
+  'Si este correo puede registrarse, le enviamos un enlace de confirmación:':
+    'If this email can be registered, we sent a confirmation link to:',
+  'Volver a iniciar sesión': 'Back to sign in',
+  'El correo o la contraseña no son correctos.':
+    'The email or password is incorrect.',
+  'Confirma tu correo antes de iniciar sesión. Revisa tu bandeja de entrada.':
+    'Confirm your email before signing in. Check your inbox.',
+  'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.':
+    'Too many attempts. Wait a few minutes and try again.',
+  'Esa contraseña es muy débil. Usa una más larga y difícil de adivinar.':
+    'That password is too weak. Use a longer one that is harder to guess.',
+  'Las cuentas no están disponibles aquí. Puedes continuar sin cuenta.':
+    'Accounts are not available here. You can continue without an account.',
+  'No pudimos conectar. Revisa tu conexión e inténtalo de nuevo.':
+    'We could not connect. Check your connection and try again.',
+  'No pudimos crear tu cuenta. Inténtalo de nuevo.':
+    'We could not create your account. Try again.',
+  'Confirma tu contraseña.': 'Confirm your password.',
+  'Las contraseñas no coinciden.': 'The passwords do not match.',
 
   // Card editor tag placeholder
   'trabajo, viajes, entrevistas': 'work, travel, interviews',
