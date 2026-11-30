@@ -32,7 +32,10 @@ import {
   ensureDefaultGroups
 } from '../word-library/default-groups';
 import { collectionChangeBuilder } from '@/lib/sync/change-builders';
-import { enqueueLocalSyncOperation } from '@/lib/sync/local-queue';
+import {
+  discardQueuedCardReviews,
+  enqueueLocalSyncOperation
+} from '@/lib/sync/local-queue';
 import { useTrackedBrowserState } from '@/lib/sync/use-tracked-browser-state';
 import { useBrowserState } from '@/lib/storage/use-browser-state';
 import { removePersonalCards } from '../personal-card-removal';
@@ -208,6 +211,7 @@ export function useCardsDashboard() {
     const nextData = removePersonalCards(currentData, cardIds);
     if (nextData === currentData) return;
 
+    discardQueuedCardReviews(cardIds);
     for (const cardId of cardIds) {
       if (!schedules[cardId]) continue;
       enqueueLocalSyncOperation({

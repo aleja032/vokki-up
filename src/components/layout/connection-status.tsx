@@ -2,6 +2,7 @@
 
 import { Wifi } from 'lucide-react';
 import { shellMessages } from '@/config/messages';
+import { useCardsSyncClaim } from '@/lib/sync/use-cards-sync-claim';
 import { useConnectivityStatus } from '@/lib/sync/use-connectivity-status';
 import { CheckIcon, PhoneIcon } from './navigation-icons';
 
@@ -13,23 +14,25 @@ export function ConnectionStatus({
   variant = 'header'
 }: ConnectionStatusProps) {
   const status = useConnectivityStatus();
+  const hasSyncClaim = useCardsSyncClaim();
+  const isSynced = status === 'online' && hasSyncClaim;
   const labels = shellMessages.connection;
+  const syncedLabel = variant === 'header' ? labels.upToDate : labels.synced;
   const label =
     status === 'online'
-      ? variant === 'header'
-        ? labels.upToDate
+      ? isSynced
+        ? syncedLabel
         : labels.online
       : status === 'offline'
         ? labels.offline
         : labels.checking;
-  const icon =
-    status === 'online' ? (
-      <CheckIcon size={14} />
-    ) : status === 'offline' ? (
-      <PhoneIcon size={14} />
-    ) : (
-      <Wifi aria-hidden="true" size={14} strokeWidth={1.8} />
-    );
+  const icon = isSynced ? (
+    <CheckIcon size={14} />
+  ) : status === 'offline' ? (
+    <PhoneIcon size={14} />
+  ) : (
+    <Wifi aria-hidden="true" size={14} strokeWidth={1.8} />
+  );
 
   return (
     <span

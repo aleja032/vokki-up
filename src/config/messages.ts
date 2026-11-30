@@ -4,7 +4,8 @@ export const shellMessages = createLocalizedMessages({
   profileLevel: 'Nivel B1',
   connection: {
     checking: 'Conexión…',
-    online: 'Sincronizado',
+    online: 'En línea',
+    synced: 'Sincronizado',
     upToDate: 'Al día',
     offline: 'Sin conexión'
   }

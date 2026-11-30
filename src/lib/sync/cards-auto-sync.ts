@@ -3,13 +3,19 @@
 import { getSupabaseBrowserClient } from '@/lib/supabase/browser-client';
 import { AUTH_SESSION_UPDATED_EVENT } from '@/lib/auth/events';
 import {
+  addsQueueOperation,
   readLocalSyncQueue,
+  SYNC_QUEUE_STORAGE_KEY,
   SYNC_QUEUE_UPDATED_EVENT,
   writeLocalSyncQueue
 } from './local-queue';
-import { drainCardsQueue, type CardsSyncDrainStatus } from './cards-drain';
+import {
+  applyDrainOutcome,
+  drainCardsQueue,
+  type CardsSyncDrainStatus
+} from './cards-drain';
 import { createSupabaseSyncTransport } from './supabase-adapter';
-import type { SyncOperation } from './types';
+import { isCardsEntityType, type SyncOperation } from './types';
 
 export const CARDS_SYNC_STATUS_EVENT = 'vokki-up:cards-sync-status';
 
@@ -25,6 +31,12 @@ export type CardsSyncStatusDetail = {
   errorCode?: string;
 };
 
+declare global {
+  interface WindowEventMap {
+    [CARDS_SYNC_STATUS_EVENT]: CustomEvent<CardsSyncStatusDetail>;
+  }
+}
+
 let isInstalled = false;
 let isDraining = false;
 let shouldDrainAgain = false;
@@ -35,10 +47,20 @@ export function installCardsSyncAutoDrain(): void {
   window.addEventListener('online', requestCardsSyncDrain);
   window.addEventListener('focus', requestCardsSyncDrain);
   window.addEventListener(SYNC_QUEUE_UPDATED_EVENT, requestCardsSyncDrain);
-  window.addEventListener('storage', requestCardsSyncDrain);
+  window.addEventListener('storage', handleStorageChange);
   window.addEventListener(AUTH_SESSION_UPDATED_EVENT, requestCardsSyncDrain);
 
   requestCardsSyncDrain();
+}
+
+// A failed push is retried only on reconnect, focus, sign-in or a new change.
+function handleStorageChange(event: StorageEvent): void {
+  if (
+    event.key === SYNC_QUEUE_STORAGE_KEY &&
+    addsQueueOperation(event.oldValue, event.newValue)
+  ) {
+    void requestCardsSyncDrain();
+  }
 }
 
 export async function requestCardsSyncDrain(): Promise<void> {
@@ -115,12 +137,12 @@ export async function requestCardsSyncDrain(): Promise<void> {
       isAuthenticated: true,
       isOnline: true
     });
-    if (!sameQueue(queue, result.queue)) {
-      writeLocalSyncQueue(result.queue, false);
-    }
+    // Read again: the queue may have changed while the push was in flight.
+    const remaining = applyDrainOutcome(readLocalSyncQueue(), result.outcome);
+    if (result.attemptedCount > 0) writeLocalSyncQueue(remaining, false);
     publishStatus({
       status: result.status,
-      pendingCount: countCardsOperations(result.queue),
+      pendingCount: countCardsOperations(remaining),
       attemptedCount: result.attemptedCount,
       acceptedCount: result.acceptedCount,
       ...(result.errorCode ? { errorCode: result.errorCode } : {})
@@ -147,7 +169,7 @@ export function disposeCardsSyncAutoDrain(): void {
   window.removeEventListener('online', requestCardsSyncDrain);
   window.removeEventListener('focus', requestCardsSyncDrain);
   window.removeEventListener(SYNC_QUEUE_UPDATED_EVENT, requestCardsSyncDrain);
-  window.removeEventListener('storage', requestCardsSyncDrain);
+  window.removeEventListener('storage', handleStorageChange);
   window.removeEventListener(AUTH_SESSION_UPDATED_EVENT, requestCardsSyncDrain);
   isInstalled = false;
 }
@@ -159,15 +181,6 @@ function publishStatus(detail: CardsSyncStatusDetail): void {
 }
 
 function countCardsOperations(queue: SyncOperation[]): number {
-  return queue.filter(
-    operation =>
-      operation.entityType === 'card' ||
-      operation.entityType === 'card-group' ||
-      operation.entityType === 'card-schedule' ||
-      operation.entityType === 'card-review'
-  ).length;
-}
-
-function sameQueue(left: SyncOperation[], right: SyncOperation[]): boolean {
-  return JSON.stringify(left) === JSON.stringify(right);
+  return queue.filter(operation => isCardsEntityType(operation.entityType))
+    .length;
 }
