@@ -6,15 +6,13 @@ import { getAuthSessionBoundary } from '@/lib/auth/session';
 import { useAuthSession } from '@/lib/auth/use-auth-session';
 import type { LoginInput } from '../login.schema';
 import { authMessages } from '../messages';
-import { AuthBrand } from './auth-brand';
+import { AuthLayout } from './auth-layout';
 import { LoginForm } from './login-form';
-import './login.css';
-
-const messages = authMessages.login;
 
 export function LoginWorkspace() {
   const router = useRouter();
   const { session, isLoading, refreshSession } = useAuthSession();
+  const messages = authMessages.login;
 
   useEffect(() => {
     if (session?.status === 'authenticated') {
@@ -34,19 +32,12 @@ export function LoginWorkspace() {
   }
 
   return (
-    <div className="signin-workspace">
-      <section
-        className="signin-card"
-        aria-labelledby="signin-title"
-        aria-busy={isLoading}
-      >
-        <AuthBrand />
-        <header className="signin-card__header">
-          <h1 id="signin-title">{messages.title}</h1>
-          <p>{messages.subtitle}</p>
-        </header>
-        <LoginForm onLogin={handleLogin} />
-      </section>
-    </div>
+    <AuthLayout
+      title={messages.title}
+      subtitle={messages.subtitle}
+      isBusy={isLoading}
+    >
+      <LoginForm onLogin={handleLogin} />
+    </AuthLayout>
   );
 }

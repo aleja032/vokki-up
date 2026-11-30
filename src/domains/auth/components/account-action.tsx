@@ -7,7 +7,7 @@ import { getAuthSessionBoundary } from '@/lib/auth/session';
 import { authMessages } from '../messages';
 import { useAuthSession } from '@/lib/auth/use-auth-session';
 import { LogoutButton } from './logout-button';
-import './login.css';
+import './account.css';
 
 export function AccountAction() {
   const { session, isLoading, refreshSession } = useAuthSession();

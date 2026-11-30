@@ -102,6 +102,11 @@
   --hero-shade-80: rgb(25 21 49 / 0.8);
   --hero-shade-10: rgb(25 21 49 / 0.1);
   --hero-shade-95: rgb(25 21 49 / 0.95);
+  --hero-shade-55: rgb(25 21 49 / 0.55);
+  /* Floating word cards of the auth art panel (dark in both themes). */
+  --auth-card-bg: rgb(36 31 70 / 0.92);
+  --auth-card-line: rgb(255 255 255 / 0.14);
+  --auth-card-meaning: #c9c1ee;
   --on-hero-track: rgb(255 255 255 / 0.2);
   --shadow-mascot: rgb(0 0 0 / 0.5);
   --shadow-mascot-soft: rgb(0 0 0 / 0.4);

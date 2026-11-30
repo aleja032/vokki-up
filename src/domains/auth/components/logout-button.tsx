@@ -2,7 +2,7 @@
 
 import { LogOut } from 'lucide-react';
 import { authMessages } from '../messages';
-import './login.css';
+import './account.css';
 
 type LogoutButtonProps = {
   onLogout?: () => void | Promise<void>;

@@ -1,28 +1,34 @@
 import { createLocalizedMessages } from '@/lib/i18n/locale';
 export const authMessages = createLocalizedMessages({
-  login: {
-    brandPrimary: 'Vokki',
-    brandAccent: 'Up',
-    title: 'Inicia sesión',
-    subtitle: 'Guarda tu progreso y sincronízalo entre dispositivos.',
+  brand: {
+    primary: 'Vokki',
+    accent: 'Up'
+  },
+  art: {
+    bubble: '¡Tus palabras te esperan!',
+    kicker: 'VOCABULARIO · A TU RITMO',
+    headlineStart: 'Explora, colecciona y',
+    headlineAccent: 'defiende',
+    headlineEnd: 'cada palabra.',
+    text: 'Cinco minutos al día mantienen tu racha.'
+  },
+  shared: {
     emailLabel: 'Correo electrónico',
     emailPlaceholder: 'tu@correo.com',
     passwordLabel: 'Contraseña',
     passwordPlaceholder: 'Tu contraseña',
     showPassword: 'Mostrar contraseña',
     hidePassword: 'Ocultar contraseña',
+    continueAsGuest: 'Continuar sin cuenta',
+    offlineNote: 'Funciona sin conexión, con o sin cuenta.'
+  },
+  login: {
+    title: 'Inicia sesión',
+    subtitle: 'Guarda tu progreso y sincronízalo entre dispositivos.',
     submit: 'Iniciar sesión',
     headerCta: 'Iniciar sesión',
     submitting: 'Iniciando sesión…',
-    continueAsGuest: 'Continuar sin cuenta',
     genericError: 'No pudimos iniciar sesión. Inténtalo de nuevo.'
-  },
-  session: {
-    checking: 'Revisando sesión…',
-    title: 'Sesión iniciada',
-    description: 'Estás usando Vokki Up con esta cuenta.',
-    emailLabel: 'Correo electrónico',
-    backToApp: 'Volver a aprender'
   },
   logout: {
     label: 'Cerrar sesión'

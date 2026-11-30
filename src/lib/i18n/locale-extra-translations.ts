@@ -2,6 +2,17 @@
 // Merged over the base map in `locale.ts`; keep each key identical to the
 // Spanish source string used in the domain messages.
 export const extraTranslations: Record<string, string> = {
+  // Auth screens
+  '¡Tus palabras te esperan!': 'Your words are waiting for you!',
+  'VOCABULARIO · A TU RITMO': 'VOCABULARY · AT YOUR PACE',
+  'Explora, colecciona y': 'Explore, collect and',
+  defiende: 'defend',
+  'cada palabra.': 'every word.',
+  'Cinco minutos al día mantienen tu racha.':
+    'Five minutes a day keep your streak going.',
+  'Funciona sin conexión, con o sin cuenta.':
+    'Works offline, with or without an account.',
+
   // Card editor tag placeholder
   'trabajo, viajes, entrevistas': 'work, travel, interviews',
 
