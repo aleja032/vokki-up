@@ -37,7 +37,18 @@ export const settingsMessages = createLocalizedMessages({
     exportNarrow: 'Exportar tarjetas y notas',
     exportWide: 'Exportar mis datos',
     deleteAll: 'Borrar todos mis datos',
-    save: 'Guardar cambios'
+    save: 'Guardar cambios',
+    name: {
+      edit: 'Editar nombre',
+      label: 'Nombre',
+      save: 'Guardar',
+      saving: 'Guardando…',
+      cancel: 'Cancelar',
+      errors: {
+        invalid: 'Escribe un nombre de hasta 60 caracteres.',
+        saveFailed: 'No se pudo guardar tu nombre. Inténtalo de nuevo.'
+      }
+    }
   },
   themes: {
     light: 'Claro',

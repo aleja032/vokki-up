@@ -9,6 +9,7 @@ import { getAvatarInitial } from '@/lib/auth/avatar-initial.util';
 import { useAuthSession } from '@/lib/auth/use-auth-session';
 import { getVisibleProfileSections } from '../profile-visibility.util';
 import type { AppTheme } from '../types';
+import { DisplayNameEditor } from './display-name-editor';
 import { SettingsIcon } from './settings-icon';
 import { SettingsSaveState } from './settings-save-state';
 import { SettingsStepper } from './settings-stepper';
@@ -91,6 +92,10 @@ export function ProfilePanel(props: ProfilePanelProps) {
                 </span>
               </span>
             </div>
+            <DisplayNameEditor
+              displayName={session.user.displayName}
+              key={session.user.id}
+            />
           </div>
         ) : null}
 

@@ -124,6 +124,22 @@
   @apply text-[13px] leading-[1.4] wrap-anywhere text-(--ink-soft);
 }
 
+.prefs-name {
+  @apply flex min-w-0 flex-col gap-2.5;
+}
+
+.prefs-input.prefs-name__input {
+  @apply bg-(--surface) disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+.prefs-name__error {
+  @apply m-0 text-[13px] leading-[1.45] wrap-anywhere text-(--red-ink);
+}
+
+.prefs-name__actions {
+  @apply flex flex-wrap gap-2;
+}
+
 .prefs-levels {
   @apply flex flex-wrap gap-2;
 }

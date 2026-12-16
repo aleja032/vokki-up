@@ -20,8 +20,8 @@ The name is read from Supabase Auth `user_metadata.full_name` (or `name`) and th
 - `src/components/brand/**` has unrelated uncommitted user-pending changes: do not touch or stage.
 
 ## Tasks
-- [x] T1 Adapter operation and name validation, with tests. Route: delegated. Evidence: RED (missing module), then `vitest run src/lib/auth` 12/12; `tsc --noEmit` clean.
-- [ ] T2 Profile panel editor, styles and es/en copy, with tests. Route: delegated.
+- [x] T1 Adapter operation and name validation, with tests. Route: delegated. Evidence: RED (missing module), then `vitest run src/lib/auth` 12/12; `tsc --noEmit` clean. Commit `5a17fd9`.
+- [x] T2 Profile panel editor, styles and es/en copy, with tests. Route: delegated. Evidence: RED (missing module), then 10/10 editor tests; `pnpm test` fails only in the two pre-existing files; `pnpm lint` and `tsc --noEmit` clean. `pnpm build` skipped (dev server owns `.next`).
 
 ## Checks
 `pnpm test`, `pnpm lint`, `pnpm build`. Test-first (Vitest).
@@ -30,4 +30,4 @@ The name is read from Supabase Auth `user_metadata.full_name` (or `name`) and th
 Strategy: ask-on-risk. Forecast: ~300 authored lines.
 
 ## Progress
-T1 done. Next: T2.
+T1 and T2 done (T2 is the commit that records this line). Pending: manual check in the browser against a real signed-in session.
