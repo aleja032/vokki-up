@@ -340,6 +340,8 @@ const baseTranslations: Record<string, string> = {
     'The free AI accepts up to 1000 characters. Shorten the text or add your own API key in Settings.',
   'Ya usaste las imágenes gratis de hoy. Puedes seguir escribiendo las palabras o agregar tu propia API key en Ajustes.':
     'You have used the free image captures for today. You can still type your words or add your own API key in Settings.',
+  'La IA gratis encontró más palabras de las que podía incluir en esta solicitud, así que te mostramos solo una parte.':
+    'The free AI found more words than it could include in this request, so we are only showing some of them.',
   Ámbar: 'Amber',
   'Análisis de claridad, vocabulario y gramática':
     'Clarity, vocabulary, and grammar analysis',

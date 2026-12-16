@@ -73,6 +73,20 @@ describe('captureWithFreeQuota', () => {
     expect(store.settle).toHaveBeenCalledWith('ip:abc', '2026-12-16', 2, 2);
   });
 
+  it.each([
+    [2, 15, true],
+    [2, 3, true],
+    [2, 2, undefined],
+    [3, 1, undefined],
+    [3, 0, undefined]
+  ])(
+    'with %i words reserved and %i returned, truncated is %s',
+    async (words, returned, truncated) => {
+      const { run } = setup(words, returned);
+      expect((await run()).freeQuota?.truncated).toBe(truncated);
+    }
+  );
+
   it('charges one word for an empty answer', async () => {
     const { store, run } = setup(3, 0);
     await run();

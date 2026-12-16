@@ -3,7 +3,8 @@ import { AiRequestError } from './client';
 import {
   describeCaptureError,
   isFreeTierError,
-  selectFreeQuotaNotice
+  selectFreeQuotaNotice,
+  selectTruncationNotice
 } from './free-quota-notice';
 import { aiMessages } from './messages';
 
@@ -31,6 +32,27 @@ describe('selectFreeQuotaNotice', () => {
     ]
   ] as const)('shows nothing %s', (_name, status, hasTypedKey) => {
     expect(selectFreeQuotaNotice(status, hasTypedKey)).toBeNull();
+  });
+});
+
+describe('selectTruncationNotice', () => {
+  const freeQuota = { remaining: 0, limit: 10 };
+
+  it('tells when any request had candidates dropped', () => {
+    expect(
+      selectTruncationNotice([
+        { candidates: [], freeQuota },
+        { candidates: [], freeQuota: { ...freeQuota, truncated: true } }
+      ])
+    ).toBe(aiMessages.freeQuota.truncated);
+  });
+
+  it.each([
+    ['nothing was dropped', [{ candidates: [], freeQuota }]],
+    ['an own key was used', [{ candidates: [] }]],
+    ['there were no results', []]
+  ])('says nothing when %s', (_name, results) => {
+    expect(selectTruncationNotice(results)).toBe('');
   });
 });
 

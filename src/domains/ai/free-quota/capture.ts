@@ -88,6 +88,12 @@ export async function captureWithFreeQuota({
   return {
     ...result,
     candidates,
-    freeQuota: { remaining, limit: FREE_DAILY_WORDS }
+    freeQuota: {
+      remaining,
+      limit: FREE_DAILY_WORDS,
+      ...(result.candidates.length > candidates.length
+        ? { truncated: true as const }
+        : {})
+    }
   };
 }

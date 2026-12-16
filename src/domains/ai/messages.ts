@@ -261,6 +261,8 @@ export const aiMessages = createLocalizedMessages({
       'La IA gratis no está disponible ahora. Inténtalo más tarde o agrega tu propia API key en Ajustes.',
     textTooLong:
       'La IA gratis acepta hasta 1000 caracteres. Acorta el texto o agrega tu propia API key en Ajustes.',
+    truncated:
+      'La IA gratis encontró más palabras de las que podía incluir en esta solicitud, así que te mostramos solo una parte.',
     imageLimit:
       'Ya usaste las imágenes gratis de hoy. Puedes seguir escribiendo las palabras o agregar tu propia API key en Ajustes.'
   },

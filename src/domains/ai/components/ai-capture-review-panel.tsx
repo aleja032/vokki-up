@@ -13,6 +13,8 @@ type AiCaptureReviewPanelProps = {
   proposals: CaptureProposal[];
   partsOfSpeech: readonly string[];
   error: string;
+  /** Non-blocking information about the proposals. */
+  notice?: string;
   /** Cancel control (a link on the full page, a button inside the hub). */
   cancel: ReactNode;
   onAcceptAll: () => void;
@@ -26,6 +28,7 @@ export function AiCaptureReviewPanel({
   proposals,
   partsOfSpeech,
   error,
+  notice,
   cancel,
   onAcceptAll,
   onRejectAll,
@@ -70,6 +73,11 @@ export function AiCaptureReviewPanel({
         {error && (
           <p className="aicap-alert" role="alert">
             {error}
+          </p>
+        )}
+        {notice && (
+          <p className="aicap-notice" role="status">
+            {notice}
           </p>
         )}
         <div className="aicap-proposals">

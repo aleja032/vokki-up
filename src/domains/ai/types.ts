@@ -27,7 +27,12 @@ export type CardCaptureResult = {
   candidates: CardCandidate[];
   notice?: string;
   /** Present only when the capture ran on the free tier. */
-  freeQuota?: { remaining: number; limit: number };
+  freeQuota?: {
+    remaining: number;
+    limit: number;
+    /** The provider returned more candidates than the reservation allowed. */
+    truncated?: true;
+  };
 };
 
 export type FreeQuotaStatus =

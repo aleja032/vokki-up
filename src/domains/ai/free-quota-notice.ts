@@ -1,5 +1,14 @@
 import { aiMessages } from './messages';
-import type { AiErrorCode, FreeQuotaStatus } from './types';
+import type { AiErrorCode, CardCaptureResult, FreeQuotaStatus } from './types';
+
+/** Notice for proposals that are only part of what the provider found. */
+export function selectTruncationNotice(
+  results: readonly CardCaptureResult[]
+): string {
+  return results.some(result => result.freeQuota?.truncated)
+    ? aiMessages.freeQuota.truncated
+    : '';
+}
 
 export type FreeQuotaNotice =
   | { kind: 'remaining'; remaining: number; limit: number }

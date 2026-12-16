@@ -807,6 +807,10 @@
   @apply flex min-w-0 flex-col gap-3 rounded-(--radius-14) bg-(--red-soft) px-4 py-3.5 wrap-anywhere text-(--aicap-danger-ink);
 }
 
+.aicap-notice {
+  @apply min-w-0 rounded-(--radius-14) border border-solid border-(--line) bg-(--surface) px-4 py-3.5 text-[14px] leading-[1.45] wrap-anywhere text-(--ink);
+}
+
 .aicap-alert__text {
   @apply flex gap-2.5 text-[14px] leading-[1.45];
 }

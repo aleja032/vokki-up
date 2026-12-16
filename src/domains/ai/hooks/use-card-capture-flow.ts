@@ -5,7 +5,10 @@ import { requestCardCapture } from '../client';
 import { deduplicateCaptureCandidates } from '../capture-candidates';
 import { countCaptureTerms, MAX_CAPTURE_TERMS } from '../capture-terms';
 import { runCaptureRequests } from '../capture-requests';
-import { describeCaptureError } from '../free-quota-notice';
+import {
+  describeCaptureError,
+  selectTruncationNotice
+} from '../free-quota-notice';
 import { aiMessages } from '../messages';
 import type {
   CapturedCardSummary,
@@ -36,6 +39,7 @@ export function useCardCaptureFlow(
   const [createdCards, setCreatedCards] = useState<CapturedCardSummary[]>([]);
   const [createdGroupName, setCreatedGroupName] = useState('');
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Groups load asynchronously: fall back to the first one until the user picks.
@@ -46,6 +50,7 @@ export function useCardCaptureFlow(
   /** Resolves true when proposals are ready to review. */
   async function generate(only?: CaptureSourceKind): Promise<boolean> {
     setError('');
+    setNotice('');
     const sentText = only === 'image' ? '' : text.trim();
     const sentImage = only === 'text' ? null : image;
     if (!navigator.onLine) {
@@ -96,6 +101,7 @@ export function useCardCaptureFlow(
       }
       setProposals(nextProposals);
       setError(partialError);
+      setNotice(selectTruncationNotice(results.map(({ result }) => result)));
       setStep('review');
       return true;
     } catch (captureError) {
@@ -171,6 +177,7 @@ export function useCardCaptureFlow(
   function backToAdd() {
     setProposals([]);
     setError('');
+    setNotice('');
     setStep('add');
   }
 
@@ -181,6 +188,7 @@ export function useCardCaptureFlow(
     setCreatedCards([]);
     setCreatedGroupName('');
     setError('');
+    setNotice('');
     setStep('add');
   }
 
@@ -198,6 +206,7 @@ export function useCardCaptureFlow(
     createdGroupName,
     partsOfSpeech: library.partsOfSpeech,
     error,
+    notice,
     isSubmitting,
     generate,
     updateProposal,

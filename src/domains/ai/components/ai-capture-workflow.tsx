@@ -238,6 +238,7 @@ function ReviewStep({ flow }: { flow: CaptureFlow }) {
         proposals={flow.proposals}
         partsOfSpeech={flow.partsOfSpeech}
         error={flow.error}
+        notice={flow.notice}
         cancel={
           <Link className={actionPillClass('secondary')} href="/cards">
             {messages.workflow.cancel}

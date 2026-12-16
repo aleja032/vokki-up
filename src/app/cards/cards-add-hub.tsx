@@ -302,6 +302,7 @@ export function CardsAddHub({ panel, initialMode }: CardsAddHubProps) {
             proposals={flow.proposals}
             partsOfSpeech={flow.partsOfSpeech}
             error={flow.error}
+            notice={flow.notice}
             cancel={
               <button
                 className={actionPillClass('secondary')}
