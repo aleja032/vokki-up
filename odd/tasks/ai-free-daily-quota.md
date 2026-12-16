@@ -1,0 +1,52 @@
+# AI free daily quota
+
+Locator: `odd/tasks/ai-free-daily-quota.md` · Branch: `feat/ai-free-daily-quota`
+
+## Objective
+Let people try AI card capture without an API key of their own: 10 free words per day.
+
+## Why
+Today card capture fails without a saved or transient key, so new visitors cannot try the AI.
+
+## Scope
+- Guests and signed-in users without a saved key use a server-side Gemini key.
+- Quota: 10 words per day per subject (user id when signed in, hashed IP for guests), plus a global daily cap configurable by env.
+- A user's own key keeps the current behavior, with no quota.
+- UI shows the remaining words and, when exhausted, invites adding an own key.
+
+## Constraints
+- The app key is server-only and never reaches the client or logs.
+- Enforcement is server-side and atomic (concurrent requests cannot exceed the quota).
+- Fail closed: missing configuration or an unavailable counter disables the free tier.
+- Raw IPs are not stored.
+- Never read `.env*`, never touch the remote Supabase project. The migration is a file the user applies.
+- Out of scope: connection test, writing feedback, payments, captcha.
+
+## Tasks
+- [x] T1 Quota store: migration with atomic reserve/refund function (per subject + global), locked down from anon/authenticated roles; server adapter with tests. Route: delegated (2+ files).
+  - Commit `c2e110f`. RED (modules missing) then GREEN: 24 tests in `src/domains/ai/free-quota/{config,store}.test.ts`.
+  - Not verified: the SQL was never executed (Docker daemon down, no psql/supabase CLI, a throwaway PGlite run was denied by the auto mode classifier).
+- [x] T2 Route integration: free-tier credential resolution in card capture, cap on returned words, refund on provider failure, limit on free image/text calls; tests. Route: delegated.
+  - Commit `43fab5e`. RED then GREEN: 99/99 tests in `src/domains/ai` + `src/app/api/ai`, with provider and Supabase mocked.
+- [x] T3 UI and copy: remove client-side key gating, show remaining words, exhausted state (es/en); env and setup docs in README. Route: delegated.
+  - Commit `1ead9db`. RED then GREEN for `free-quota-notice.test.ts`; i18n coverage tests pass. Lint and build pass.
+  - Not verified: the UI was not exercised in a browser.
+
+## Acceptance
+- A guest with no key gets cards, up to 10 words in a day; the next request is refused with a clear message.
+- Reaching the global cap refuses free requests for everyone; own-key requests still work.
+- A provider failure does not consume words.
+
+## Checks
+`pnpm test`, `pnpm lint`, `pnpm build`. Test-first for behavior changes (Vitest).
+
+## Delivery
+Strategy: ask-on-risk. Forecast: ~600 authored lines (over the ~400 budget; ask for chain strategy when a PR is requested). No push or PR without the user.
+
+## Progress
+T1-T3 implemented and committed on `feat/ai-free-daily-quota`.
+- `pnpm lint`: pass. `pnpm build`: pass (after `pnpm install --frozen-lockfile`; local `node_modules` still had Next 16.3.6).
+- `pnpm test`: 955 passed, 36 failed in `src/app/design-tokens.test.ts` and `src/components/ui/action-pill.test.tsx`; the same 36 failed before any tracked file was modified on this branch.
+- Running authored size is well over the ~400 budget: ask for the chain strategy before opening a PR.
+
+Next: apply the migration, set the env vars (see README), and test end to end against a real Supabase project and Gemini key.
