@@ -32,9 +32,14 @@ Today card capture fails without a saved or transient key, so new visitors canno
   - Commit `1ead9db`. RED then GREEN for `free-quota-notice.test.ts`; i18n coverage tests pass. Lint and build pass.
   - Not verified: the UI was not exercised in a browser.
 
-- [ ] T4 (R3-001, accepted by user) Keep and show text candidates when the image request fails for any reason, with a message about the image failure. Route: delegated.
-- [ ] T5 (R3-002, accepted by user) Report the image-attempt limit as its own state; text capture stays available while words remain. Route: delegated.
-- [ ] T6 (R3-003, accepted by user) Tell the user (es/en) when candidates were dropped because of the remaining quota. Route: delegated.
+- [x] T4 (R3-001, accepted by user) Keep and show text candidates when the image request fails for any reason, with a message about the image failure. Route: delegated.
+  - Commit `3252bcd`. RED (module missing) then GREEN: `src/domains/ai/capture-requests.test.ts` (network, provider, unreadable image, free refusal, nothing to keep).
+- [x] T5 (R3-002, accepted by user) Report the image-attempt limit as its own state; text capture stays available while words remain. Route: delegated.
+  - Commit `b646f00`, new migration `20261216130000_ai_free_quota_image_limit.sql`. With only the first migration, the store tells the two refusals apart through `ai_free_remaining`. RED (4 failing) then GREEN in the store, capture and notice tests.
+  - Not verified: the new SQL was never executed.
+- [x] T6 (R3-003, accepted by user) Tell the user (es/en) when candidates were dropped because of the remaining quota. Route: delegated.
+  - Commit `0c7db70`. RED (6 failing) then GREEN: `freeQuota.truncated` in the capture tests and `selectTruncationNotice` in the notice tests.
+  - Not verified: the notice was not exercised in a browser.
 
 ## Acceptance
 - A guest with no key gets cards, up to 10 words in a day; the next request is refused with a clear message.
@@ -53,10 +58,12 @@ T1-T3 implemented and committed on `feat/ai-free-daily-quota`.
 - `pnpm test`: 955 passed, 36 failed in `src/app/design-tokens.test.ts` and `src/components/ui/action-pill.test.tsx`; the same 36 failed before any tracked file was modified on this branch.
 - Running authored size is well over the ~400 budget: ask for the chain strategy before opening a PR.
 
-Review: medium risk, granted, approved and acknowledged (lineage `review-b9980a4a6510dec5`, base `1d6553b`). Non-blocking follow-ups, not started:
+T4-T6 implemented. `pnpm test`: 978 passed, 36 failed (the same known failures). `pnpm lint` and `pnpm build`: pass.
+
+Review: medium risk, granted, approved and acknowledged (lineage `review-b9980a4a6510dec5`, base `1d6553b`). Non-blocking follow-ups (R3-001 to R3-003 became T4-T6; R3-004 not started):
 - R3-001: if the image request fails for a non-quota reason after the text request succeeded, the already charged text words are discarded.
 - R3-002: hitting the image-attempt limit reports the quota as exhausted while words remain.
 - R3-003: candidates beyond the remaining quota are dropped without telling the user.
 - R3-004: the SQL functions have no database-level test (atomicity unproven).
 
-Next: apply the migration, set the env vars (see README), and test end to end against a real Supabase project and Gemini key.
+Next: apply both migrations, set the env vars (see README), and test end to end against a real Supabase project and Gemini key.
