@@ -66,4 +66,8 @@ Review: medium risk, granted, approved and acknowledged (lineage `review-b9980a4
 - R3-003: candidates beyond the remaining quota are dropped without telling the user.
 - R3-004: the SQL functions have no database-level test (atomicity unproven).
 
+Review of T4-T6: medium risk, granted, approved and acknowledged (lineage `review-0de9cd841285bb1d`, from the previously reviewed tree). Non-blocking follow-ups, not started:
+- After a kept-text partial failure, the specific image error is replaced by a generic message.
+- The `image` refusal branch of the second migration has no database-level test.
+
 Next: apply both migrations, set the env vars (see README), and test end to end against a real Supabase project and Gemini key.
