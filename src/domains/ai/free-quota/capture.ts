@@ -53,6 +53,12 @@ export async function captureWithFreeQuota({
     });
   if (!reservation.granted) {
     if (reservation.reason === 'global') throw freeUnavailableError();
+    if (reservation.reason === 'image')
+      throw new AiBoundaryError(
+        'FREE_IMAGE_LIMIT',
+        'You have used the free image captures for today. You can still type your words or add your own API key in settings.',
+        429
+      );
     throw new AiBoundaryError(
       'FREE_QUOTA_EXHAUSTED',
       'You have used the free AI for today. Add your own API key in settings to keep going.',

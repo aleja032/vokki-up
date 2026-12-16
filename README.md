@@ -26,7 +26,11 @@ Limits, per UTC day:
 
 ### Setup
 
-1. Apply `supabase/migrations/20261216120000_ai_free_quota.sql` to the Supabase project (SQL editor or `supabase db push`).
+1. Apply both migrations to the Supabase project, in order (SQL editor or `supabase db push`):
+   - `supabase/migrations/20261216120000_ai_free_quota.sql`
+   - `supabase/migrations/20261216130000_ai_free_quota_image_limit.sql`
+
+   Deploy this version of the app before or together with the second one: an older app does not know the refusal it adds and reports it as the free AI being unavailable. The app also works with only the first migration applied.
 2. Set these server-side variables in `.env.local` and in the hosting platform. None of them may use the `NEXT_PUBLIC_` prefix, except the Supabase URL the app already uses.
 
 | Variable                        | Required | Value                                                                   |

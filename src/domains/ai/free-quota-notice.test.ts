@@ -40,7 +40,8 @@ describe('describeCaptureError', () => {
   it.each([
     ['FREE_QUOTA_EXHAUSTED', messages.exhausted],
     ['FREE_UNAVAILABLE', messages.unavailable],
-    ['FREE_TEXT_TOO_LONG', messages.textTooLong]
+    ['FREE_TEXT_TOO_LONG', messages.textTooLong],
+    ['FREE_IMAGE_LIMIT', messages.imageLimit]
   ] as const)('localizes %s', (code, expected) => {
     expect(
       describeCaptureError(new AiRequestError(code, 'server text'), 'fallback')

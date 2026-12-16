@@ -111,6 +111,7 @@ describe('captureWithFreeQuota', () => {
 
   it.each([
     ['subject', 'FREE_QUOTA_EXHAUSTED', 429],
+    ['image', 'FREE_IMAGE_LIMIT', 429],
     ['global', 'FREE_UNAVAILABLE', 503]
   ] as const)(
     'refuses a %s refusal without calling the provider',

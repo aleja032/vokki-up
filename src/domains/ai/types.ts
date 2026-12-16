@@ -104,6 +104,7 @@ export type AiErrorCode =
   | 'FREE_QUOTA_EXHAUSTED'
   | 'FREE_UNAVAILABLE'
   | 'FREE_TEXT_TOO_LONG'
+  | 'FREE_IMAGE_LIMIT'
   | 'INTERNAL_ERROR';
 
 export type AiErrorResponse = {

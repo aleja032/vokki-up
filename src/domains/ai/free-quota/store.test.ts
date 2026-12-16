@@ -47,6 +47,74 @@ describe('createFreeQuotaStore', () => {
     }
   );
 
+  it('reports the image attempt limit as its own refusal', async () => {
+    const { store } = setup({
+      data: [
+        { granted: 0, remaining: 6, reason: 'image', quota_day: '2026-12-16' }
+      ],
+      error: null
+    });
+    await expect(store.reserve('ip:abc', 'image', 10)).resolves.toEqual({
+      granted: false,
+      reason: 'image'
+    });
+  });
+
+  // The first migration answers 'subject' for the image limit too.
+  describe('a subject refusal while words remain', () => {
+    function legacy(remaining: { data: unknown; error: unknown }) {
+      const rpc = vi.fn(async (name: string) =>
+        name === 'ai_free_reserve'
+          ? {
+              data: [
+                {
+                  granted: 0,
+                  remaining: 6,
+                  reason: 'subject',
+                  quota_day: '2026-12-16'
+                }
+              ],
+              error: null
+            }
+          : remaining
+      );
+      return { rpc, store: createFreeQuotaStore({ rpc }, 300) };
+    }
+
+    it('is the image limit when the subject can still make calls', async () => {
+      const { store } = legacy({ data: 6, error: null });
+      await expect(store.reserve('ip:abc', 'image', 10)).resolves.toEqual({
+        granted: false,
+        reason: 'image'
+      });
+    });
+
+    it('stays a subject refusal when the calls are used up', async () => {
+      const { store } = legacy({ data: 0, error: null });
+      await expect(store.reserve('ip:abc', 'image', 10)).resolves.toEqual({
+        granted: false,
+        reason: 'subject'
+      });
+    });
+
+    it('stays a subject refusal when that cannot be checked', async () => {
+      const { store } = legacy({ data: null, error: { message: 'boom' } });
+      await expect(store.reserve('ip:abc', 'image', 10)).resolves.toEqual({
+        granted: false,
+        reason: 'subject'
+      });
+    });
+
+    it('stays a subject refusal for text, without another query', async () => {
+      const { rpc, store } = legacy({ data: 6, error: null });
+      await expect(store.reserve('ip:abc', 'text', 3)).resolves.toEqual({
+        granted: false,
+        reason: 'subject'
+      });
+      expect(rpc).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it.each([
     ['a database error', { data: null, error: { message: 'boom' } }],
     ['an empty answer', { data: [], error: null }],

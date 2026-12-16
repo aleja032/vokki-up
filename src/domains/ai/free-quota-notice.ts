@@ -22,7 +22,8 @@ export function selectFreeQuotaNotice(
 const freeTierMessages: Partial<Record<AiErrorCode, () => string>> = {
   ['FREE_QUOTA_EXHAUSTED']: () => aiMessages.freeQuota.exhausted,
   ['FREE_UNAVAILABLE']: () => aiMessages.freeQuota.unavailable,
-  ['FREE_TEXT_TOO_LONG']: () => aiMessages.freeQuota.textTooLong
+  ['FREE_TEXT_TOO_LONG']: () => aiMessages.freeQuota.textTooLong,
+  ['FREE_IMAGE_LIMIT']: () => aiMessages.freeQuota.imageLimit
 };
 
 function errorCode(error: unknown): string | null {

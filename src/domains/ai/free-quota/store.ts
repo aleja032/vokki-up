@@ -21,7 +21,8 @@ export type FreeQuotaReservation =
       /** UTC day the reservation belongs to; settling must target it. */
       day: string;
     }
-  | { granted: false; reason: 'subject' | 'global' };
+  /** `image`: only image attempts are used up; text can still be captured. */
+  | { granted: false; reason: 'subject' | 'global' | 'image' };
 
 export type FreeQuotaStore = {
   reserve(
@@ -59,7 +60,7 @@ const reservationSchema = z
     z.object({
       granted: z.int().min(0),
       remaining: z.int().min(0),
-      reason: z.enum(['granted', 'subject', 'global']),
+      reason: z.enum(['granted', 'subject', 'global', 'image']),
       quota_day: z.iso.date()
     })
   )
@@ -95,7 +96,21 @@ export function createFreeQuotaStore(
     return parsed.data;
   }
 
+  function remaining(subject: string): Promise<number> {
+    return call(
+      'ai_free_remaining',
+      {
+        p_subject: subject,
+        ...wordLimits,
+        p_subject_calls: FREE_DAILY_CALLS,
+        p_global_calls: globalCalls
+      },
+      remainingSchema
+    );
+  }
+
   return {
+    remaining,
     async reserve(subject, kind, words) {
       const [row] = await call(
         'ai_free_reserve',
@@ -112,6 +127,12 @@ export function createFreeQuotaStore(
       );
       if (!row) throw new FreeQuotaStoreError();
       if (row.reason !== 'granted') {
+        // Without the image-limit migration the database answers 'subject' for
+        // that limit too. Words and calls left mean it was the image attempts.
+        if (kind === 'image' && row.reason === 'subject' && row.remaining > 0) {
+          const left = await remaining(subject).catch(() => 0);
+          if (left > 0) return { granted: false, reason: 'image' };
+        }
         return { granted: false, reason: row.reason };
       }
       if (row.granted < 1 || row.granted > words)
@@ -132,18 +153,6 @@ export function createFreeQuotaStore(
           p_reserved: reserved,
           p_used: used,
           ...wordLimits
-        },
-        remainingSchema
-      );
-    },
-    remaining(subject) {
-      return call(
-        'ai_free_remaining',
-        {
-          p_subject: subject,
-          ...wordLimits,
-          p_subject_calls: FREE_DAILY_CALLS,
-          p_global_calls: globalCalls
         },
         remainingSchema
       );
