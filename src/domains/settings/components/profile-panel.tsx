@@ -80,22 +80,13 @@ export function ProfilePanel(props: ProfilePanelProps) {
               <span aria-hidden="true" className="prefs-avatar">
                 {initial}
               </span>
-              <span className="prefs-account__copy">
-                <span
-                  className="prefs-account__name"
-                  title={identityName || copy.fallbackName}
-                >
-                  {identityName || copy.fallbackName}
-                </span>
-                <span className="prefs-account__note">
-                  {session.user.email}
-                </span>
-              </span>
+              <DisplayNameEditor
+                displayName={session.user.displayName}
+                email={session.user.email}
+                key={session.user.id}
+                name={identityName || copy.fallbackName}
+              />
             </div>
-            <DisplayNameEditor
-              displayName={session.user.displayName}
-              key={session.user.id}
-            />
           </div>
         ) : null}
 

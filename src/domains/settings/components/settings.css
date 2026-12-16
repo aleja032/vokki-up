@@ -125,19 +125,46 @@
 }
 
 .prefs-name {
-  @apply flex min-w-0 flex-col gap-2.5;
+  @apply flex-1;
 }
 
-.prefs-input.prefs-name__input {
-  @apply bg-(--surface) disabled:cursor-not-allowed disabled:opacity-60;
+/* Idle and editing rows share a 44px height, so swapping them does not move the email. */
+.prefs-name__row {
+  @apply flex min-h-11 min-w-0 items-center gap-1;
+}
+
+.prefs-name__row--editing {
+  @apply flex-wrap;
+}
+
+.prefs-name__input {
+  @apply box-border h-11 min-w-32 flex-1 rounded-(--radius-14) border-[1.5px] border-solid border-(--line) bg-(--surface) px-2 text-[18px] font-extrabold text-(--ink) disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+.prefs-name__actions {
+  @apply flex shrink-0 items-center gap-1;
+}
+
+.prefs-name__button {
+  @apply flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-(--radius-pill) border-[1.5px] border-solid border-(--line) bg-(--surface) text-(--ink) disabled:cursor-not-allowed disabled:opacity-40;
+  transition: var(--hover-transition);
+}
+
+.prefs-name__button--edit {
+  @apply border-transparent bg-transparent text-(--ink-soft);
+}
+
+.prefs-name__button--save {
+  @apply border-(--brand) bg-(--brand) text-(--on-brand);
+}
+
+.prefs-name__input:focus-visible,
+.prefs-name__button:focus-visible {
+  @apply outline-3 outline-offset-3 outline-(--focus-ring) outline-solid;
 }
 
 .prefs-name__error {
   @apply m-0 text-[13px] leading-[1.45] wrap-anywhere text-(--red-ink);
-}
-
-.prefs-name__actions {
-  @apply flex flex-wrap gap-2;
 }
 
 .prefs-levels {

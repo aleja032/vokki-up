@@ -1,3 +1,9 @@
+import {
+  createRef,
+  isValidElement,
+  type ReactElement,
+  type ReactNode
+} from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import type { AuthResult } from '@/lib/auth/types';
@@ -19,6 +25,10 @@ function props(
   overrides: Partial<DisplayNameEditorViewProps> = {}
 ): DisplayNameEditorViewProps {
   return {
+    name: 'Ana',
+    email: 'ana@example.com',
+    inputRef: createRef(),
+    pencilRef: createRef(),
     draft: 'Ana',
     error: null,
     isEditing: true,
@@ -33,6 +43,26 @@ function props(
 
 const render = (overrides: Partial<DisplayNameEditorViewProps> = {}) =>
   renderToStaticMarkup(<DisplayNameEditorView {...props(overrides)} />);
+
+function findForm(node: ReactNode): ReactElement<{
+  onKeyDown: (event: { key: string }) => void;
+  onSubmit: (event: { preventDefault: () => void }) => void;
+}> | null {
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      const found = findForm(child);
+      if (found) return found;
+    }
+    return null;
+  }
+  if (!isValidElement<{ children?: ReactNode }>(node)) return null;
+  if (node.type === 'form')
+    return node as NonNullable<ReturnType<typeof findForm>>;
+  return findForm(node.props.children);
+}
+
+const form = (view: DisplayNameEditorViewProps) =>
+  findForm(DisplayNameEditorView(view))!.props;
 
 describe('submitDisplayName', () => {
   it('saves the trimmed name', async () => {
@@ -60,26 +90,37 @@ describe('submitDisplayName', () => {
 });
 
 describe('DisplayNameEditorView', () => {
-  it('shows only the edit action while idle', () => {
+  it('shows the name with a labelled pencil button and the email while idle', () => {
     const html = render({ isEditing: false });
-    expect(html).toContain('Editar nombre');
+    expect(html).toContain('>Ana<');
+    expect(html).toContain('aria-label="Editar nombre"');
+    expect(html).toContain('<svg');
+    expect(html).toContain('ana@example.com');
     expect(html).not.toContain('<input');
+    expect(html).not.toContain('action-pill');
+  });
+
+  it('replaces the name in place with the input, keeping the email', () => {
+    const html = render();
+    expect(html).not.toContain('prefs-account__name');
+    expect(html).not.toContain('Editar nombre');
+    expect(html).toContain('ana@example.com');
   });
 
   it('labels the input and offers save and cancel', () => {
     const html = render();
-    expect(html).toContain('for="settings-display-name"');
-    expect(html).toContain('id="settings-display-name"');
+    expect(html).toContain('aria-label="Nombre"');
+    expect(html).toContain('aria-label="Guardar"');
     expect(html).toContain('value="Ana"');
     expect(html).toContain('type="submit"');
-    expect(html).toContain('Cancelar');
+    expect(html).toContain('aria-label="Cancelar"');
     expect(html).not.toContain('disabled=""');
   });
 
   it('disables the input and both actions while saving', () => {
     const html = render({ isSaving: true });
     expect(html.match(/disabled=""/g)).toHaveLength(3);
-    expect(html).toContain('Guardando…');
+    expect(html).toContain('aria-label="Guardando…"');
   });
 
   it('announces the error and links it to the input', () => {
@@ -92,21 +133,20 @@ describe('DisplayNameEditorView', () => {
 
   it('saves on submit, which is what Enter triggers', () => {
     const view = props();
-    const form = DisplayNameEditorView(view);
     const preventDefault = vi.fn();
-    form.props.onSubmit({ preventDefault });
+    form(view).onSubmit({ preventDefault });
     expect(preventDefault).toHaveBeenCalled();
     expect(view.onSave).toHaveBeenCalledTimes(1);
   });
 
   it('cancels on Escape, except while saving', () => {
     const idle = props();
-    DisplayNameEditorView(idle).props.onKeyDown({ key: 'Escape' });
-    DisplayNameEditorView(idle).props.onKeyDown({ key: 'a' });
+    form(idle).onKeyDown({ key: 'Escape' });
+    form(idle).onKeyDown({ key: 'a' });
     expect(idle.onCancel).toHaveBeenCalledTimes(1);
 
     const saving = props({ isSaving: true });
-    DisplayNameEditorView(saving).props.onKeyDown({ key: 'Escape' });
+    form(saving).onKeyDown({ key: 'Escape' });
     expect(saving.onCancel).not.toHaveBeenCalled();
   });
 
