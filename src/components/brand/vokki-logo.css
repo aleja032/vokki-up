@@ -1,11 +1,19 @@
-/* Both stars follow the theme tokens: brand violet and the green accent. */
+/* Logo shades derive from the interface brand color so the mark follows the theme. */
+
+.vokki-logo__shade {
+  fill: color-mix(in srgb, var(--brand) 65%, black);
+}
 
 .vokki-logo__main {
   fill: var(--brand);
 }
 
-.vokki-logo__spark {
-  fill: var(--urgency-green);
+.vokki-logo__fold {
+  fill: color-mix(in srgb, var(--brand) 85%, black);
+}
+
+.vokki-logo__tip {
+  fill: color-mix(in srgb, var(--brand) 75%, white);
 }
 
 /* Focal moment: the whole mark rises on brand hover. */
