@@ -49,4 +49,10 @@ T1-T3 implemented and committed on `feat/ai-free-daily-quota`.
 - `pnpm test`: 955 passed, 36 failed in `src/app/design-tokens.test.ts` and `src/components/ui/action-pill.test.tsx`; the same 36 failed before any tracked file was modified on this branch.
 - Running authored size is well over the ~400 budget: ask for the chain strategy before opening a PR.
 
+Review: medium risk, granted, approved and acknowledged (lineage `review-b9980a4a6510dec5`, base `1d6553b`). Non-blocking follow-ups, not started:
+- R3-001: if the image request fails for a non-quota reason after the text request succeeded, the already charged text words are discarded.
+- R3-002: hitting the image-attempt limit reports the quota as exhausted while words remain.
+- R3-003: candidates beyond the remaining quota are dropped without telling the user.
+- R3-004: the SQL functions have no database-level test (atomicity unproven).
+
 Next: apply the migration, set the env vars (see README), and test end to end against a real Supabase project and Gemini key.
