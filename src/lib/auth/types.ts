@@ -15,7 +15,11 @@ export type AuthCredentials = {
 
 export type AuthFailure = {
   ok: false;
-  code: 'not_configured' | 'invalid_credentials' | 'provider_error';
+  code:
+    | 'not_configured'
+    | 'invalid_credentials'
+    | 'invalid_display_name'
+    | 'provider_error';
   /** Raw diagnostic text: never show it to people. */
   message: string;
   /** Error code and HTTP status reported by the provider, when it has them. */
@@ -36,4 +40,5 @@ export interface AuthSessionBoundary {
   signIn(credentials: AuthCredentials): Promise<AuthResult>;
   signUp(credentials: AuthCredentials): Promise<AuthResult>;
   signOut(): Promise<AuthResult>;
+  updateDisplayName(name: string): Promise<AuthResult>;
 }
