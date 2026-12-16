@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useAiForCardsEnabled } from '@/lib/settings/use-ai-for-cards-enabled';
 import { AiRequestError, requestCardCapture } from '../client';
+import { describeCaptureError, isFreeTierError } from '../free-quota-notice';
 import { aiMessages } from '../messages';
 import type { CardCandidate } from '../types';
 
@@ -49,12 +50,9 @@ export function useCardAutofill() {
         setErrorMessage(messages.unconfigured);
         return null;
       }
-      setStatus('error');
-      setErrorMessage(
-        error instanceof Error && error.message
-          ? error.message
-          : messages.failed
-      );
+      // Free-tier refusals are solved by adding a key, so they keep the Settings link.
+      setStatus(isFreeTierError(error) ? 'unconfigured' : 'error');
+      setErrorMessage(describeCaptureError(error, messages.failed));
       return null;
     }
   }

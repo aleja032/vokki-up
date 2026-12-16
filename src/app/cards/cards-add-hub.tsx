@@ -8,6 +8,7 @@ import { cardsMessages } from '@/domains/cards/messages';
 import { AiCaptureReviewPanel } from '@/domains/ai/components/ai-capture-review-panel';
 import { AiCreatedPanel } from '@/domains/ai/components/ai-created-panel';
 import { AiCaptureSteps } from '@/domains/ai/components/ai-capture-steps';
+import { AiFreeQuotaNotice } from '@/domains/ai/components/ai-free-quota-notice';
 import { AiImagePane } from '@/domains/ai/components/ai-image-pane';
 import { AiWordsPane } from '@/domains/ai/components/ai-words-pane';
 import { aiMessages } from '@/domains/ai/messages';
@@ -174,6 +175,7 @@ export function CardsAddHub({ panel, initialMode }: CardsAddHubProps) {
         onSelect={handleSelectMode}
       />
       {!isAiEnabled && <LockedModesNotice />}
+      {isAiEnabled && isOpen && view === 'modes' && <AiFreeQuotaNotice />}
       {mode !== 'manual' && (
         <div className="addhub__progress">
           <AiCaptureSteps active={activeStep} />

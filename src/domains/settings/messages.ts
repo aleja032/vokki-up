@@ -106,7 +106,8 @@ export const settingsMessages = createLocalizedMessages({
   connectionStatus: {
     unconfigured: {
       title: 'Sin configurar',
-      text: () => 'Agrega una API key para activar las funciones con IA.'
+      text: () =>
+        'Sin API key solo puedes usar la IA gratis de cada día, si está disponible. Agrega una para usarla sin ese límite.'
     },
     untested: {
       title: 'Configurado, sin probar',

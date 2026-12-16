@@ -10,6 +10,7 @@ import { AiCaptureFrame } from './ai-capture-frame';
 import { AiCaptureIcon } from './ai-capture-icon';
 import { AiCaptureReviewPanel } from './ai-capture-review-panel';
 import { AiCaptureSteps } from './ai-capture-steps';
+import { AiFreeQuotaNotice } from './ai-free-quota-notice';
 import { translateText } from '@/lib/i18n/locale';
 
 const messages = aiMessages;
@@ -73,6 +74,7 @@ function AddStep({ flow }: { flow: CaptureFlow }) {
         }}
       >
         <AiCaptureSteps active={1} />
+        <AiFreeQuotaNotice />
         <section className="aicap-block" aria-labelledby="aicap-image">
           <h2 className="aicap-block__title" id="aicap-image">
             {messages.workflow.imageTitle}

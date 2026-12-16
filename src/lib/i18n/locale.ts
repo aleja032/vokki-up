@@ -327,8 +327,15 @@ const baseTranslations: Record<string, string> = {
   'Acepta al menos una': 'Accept at least one',
   'Acerca la cámara hasta que el texto ocupe la pantalla.':
     'Move the camera closer until the text fills the screen.',
-  'Agrega una API key para activar las funciones con IA.':
-    'Add an API key to enable AI features.',
+  'Sin API key solo puedes usar la IA gratis de cada día, si está disponible. Agrega una para usarla sin ese límite.':
+    'Without an API key you can only use the daily free AI, when it is available. Add a key to use it without that limit.',
+  'Se acabó la IA gratis por hoy. Agrega tu propia API key para seguir o vuelve mañana.':
+    'The free AI is used up for today. Add your own API key to keep going or come back tomorrow.',
+  'Agregar mi API key': 'Add my API key',
+  'La IA gratis no está disponible ahora. Inténtalo más tarde o agrega tu propia API key en Ajustes.':
+    'The free AI is not available right now. Try again later or add your own API key in Settings.',
+  'La IA gratis acepta hasta 1000 caracteres. Acorta el texto o agrega tu propia API key en Ajustes.':
+    'The free AI accepts up to 1000 characters. Shorten the text or add your own API key in Settings.',
   Ámbar: 'Amber',
   'Análisis de claridad, vocabulario y gramática':
     'Clarity, vocabulary, and grammar analysis',
@@ -507,6 +514,10 @@ function translateDynamic(value: string): string {
     if (pattern.test(value)) return value.replace(pattern, replacement);
   }
   return value
+    .replace(
+      /^Te quedan? (\d+) de (\d+) palabras gratis hoy\.$/,
+      '$1 of $2 free words left today.'
+    )
     .replace(/^(\d+) por repasar$/, '$1 to review')
     .replace(/^(\d+) nuevas$/, '$1 new')
     .replace(

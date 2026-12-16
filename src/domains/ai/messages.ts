@@ -247,6 +247,19 @@ export const aiMessages = createLocalizedMessages({
     done: 'Listo',
     createMore: 'Crear más'
   },
+  freeQuota: {
+    remaining: (count: number, limit: number) =>
+      count === 1
+        ? `Te queda 1 de ${limit} palabras gratis hoy.`
+        : `Te quedan ${count} de ${limit} palabras gratis hoy.`,
+    exhausted:
+      'Se acabó la IA gratis por hoy. Agrega tu propia API key para seguir o vuelve mañana.',
+    addKeyLink: 'Agregar mi API key',
+    unavailable:
+      'La IA gratis no está disponible ahora. Inténtalo más tarde o agrega tu propia API key en Ajustes.',
+    textTooLong:
+      'La IA gratis acepta hasta 1000 caracteres. Acorta el texto o agrega tu propia API key en Ajustes.'
+  },
   autofill: {
     unconfigured:
       'Para usar la IA primero configura un proveedor en Ajustes > Proveedor IA.',

@@ -36,15 +36,23 @@ export function readSavedAiSelection(): AiSelection {
   }
 }
 
+/** Fired on `window` after every capture attempt, so quota displays can refresh. */
+export const CARD_CAPTURE_SETTLED_EVENT = 'vokki:card-capture-settled';
+
 export async function requestCardCapture(
   input: CardCaptureInput
 ): Promise<CardCaptureResult> {
   const transientApiKey = getTransientAiApiKey();
-  return requestCapability<CardCaptureResult>('/api/ai/card-capture', {
-    selection: readSavedAiSelection(),
-    ...(transientApiKey ? { apiKey: transientApiKey } : {}),
-    input
-  });
+  try {
+    return await requestCapability<CardCaptureResult>('/api/ai/card-capture', {
+      selection: readSavedAiSelection(),
+      ...(transientApiKey ? { apiKey: transientApiKey } : {}),
+      input
+    });
+  } finally {
+    if (typeof window !== 'undefined')
+      window.dispatchEvent(new Event(CARD_CAPTURE_SETTLED_EVENT));
+  }
 }
 
 export async function requestWritingFeedback(
