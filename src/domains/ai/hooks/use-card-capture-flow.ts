@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { requestCardCapture } from '../client';
 import { deduplicateCaptureCandidates } from '../capture-candidates';
 import { countCaptureTerms, MAX_CAPTURE_TERMS } from '../capture-terms';
-import { describeCaptureError, isFreeTierError } from '../free-quota-notice';
+import { runCaptureRequests } from '../capture-requests';
+import { describeCaptureError } from '../free-quota-notice';
 import { aiMessages } from '../messages';
 import type {
   CapturedCardSummary,
@@ -70,36 +71,12 @@ export function useCardCaptureFlow(
 
     setIsSubmitting(true);
     try {
-      // One after the other: on the free tier each request reserves words, and
-      // an image reserves all that is left, which would starve a parallel text.
-      const results: Array<{
-        source: 'typed' | 'image';
-        result: { candidates: CardCandidate[] };
-      }> = [];
-      let partialError = '';
-      if (sentText) {
-        results.push({
-          source: 'typed',
-          result: await requestCardCapture({ kind: 'text', text: sentText })
-        });
-      }
-      if (sentImage) {
-        try {
-          const base64 = await fileToBase64(sentImage);
-          results.push({
-            source: 'image',
-            result: await requestCardCapture({
-              kind: 'image',
-              mimeType: sentImage.type as 'image/jpeg' | 'image/png',
-              base64
-            })
-          });
-        } catch (imageError) {
-          // The typed words were already paid for: keep them for review.
-          if (!results.length || !isFreeTierError(imageError)) throw imageError;
-          partialError = describeCaptureError(imageError, messages.failed);
-        }
-      }
+      const { results, partialError } = await runCaptureRequests({
+        text: sentText,
+        image: sentImage,
+        request: requestCardCapture,
+        readImage: fileToBase64
+      });
       const uniqueCandidates = deduplicateCaptureCandidates(
         results.flatMap(({ source, result }) =>
           result.candidates.map(candidate => ({ source, candidate }))

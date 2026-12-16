@@ -332,6 +332,8 @@ const baseTranslations: Record<string, string> = {
   'Se acabó la IA gratis por hoy. Agrega tu propia API key para seguir o vuelve mañana.':
     'The free AI is used up for today. Add your own API key to keep going or come back tomorrow.',
   'Agregar mi API key': 'Add my API key',
+  'No pudimos procesar la imagen. Conservamos las palabras que escribiste para que las revises.':
+    'We could not process the image. We kept the words you typed so you can review them.',
   'La IA gratis no está disponible ahora. Inténtalo más tarde o agrega tu propia API key en Ajustes.':
     'The free AI is not available right now. Try again later or add your own API key in Settings.',
   'La IA gratis acepta hasta 1000 caracteres. Acorta el texto o agrega tu propia API key en Ajustes.':

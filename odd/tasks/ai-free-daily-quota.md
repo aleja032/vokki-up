@@ -32,6 +32,10 @@ Today card capture fails without a saved or transient key, so new visitors canno
   - Commit `1ead9db`. RED then GREEN for `free-quota-notice.test.ts`; i18n coverage tests pass. Lint and build pass.
   - Not verified: the UI was not exercised in a browser.
 
+- [ ] T4 (R3-001, accepted by user) Keep and show text candidates when the image request fails for any reason, with a message about the image failure. Route: delegated.
+- [ ] T5 (R3-002, accepted by user) Report the image-attempt limit as its own state; text capture stays available while words remain. Route: delegated.
+- [ ] T6 (R3-003, accepted by user) Tell the user (es/en) when candidates were dropped because of the remaining quota. Route: delegated.
+
 ## Acceptance
 - A guest with no key gets cards, up to 10 words in a day; the next request is refused with a clear message.
 - Reaching the global cap refuses free requests for everyone; own-key requests still work.

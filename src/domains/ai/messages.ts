@@ -180,7 +180,9 @@ export const aiMessages = createLocalizedMessages({
     acceptOne: 'Acepta al menos una propuesta antes de crear las tarjetas.',
     incomplete:
       'Alguna propuesta aceptada está incompleta. Edítala antes de guardar.',
-    imageUnreadable: 'No pudimos leer la imagen. Elígela de nuevo.'
+    imageUnreadable: 'No pudimos leer la imagen. Elígela de nuevo.',
+    imageFailedTextKept:
+      'No pudimos procesar la imagen. Conservamos las palabras que escribiste para que las revises.'
   },
   panes: {
     imageTitle: 'Desde una imagen',
