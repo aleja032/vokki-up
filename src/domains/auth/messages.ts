@@ -58,7 +58,8 @@ export const authMessages = createLocalizedMessages({
     network: 'No pudimos conectar. Revisa tu conexión e inténtalo de nuevo.',
     fallback: {
       signIn: 'No pudimos iniciar sesión. Inténtalo de nuevo.',
-      signUp: 'No pudimos crear tu cuenta. Inténtalo de nuevo.'
+      signUp:
+        'No pudimos crear tu cuenta. Si ya te registraste con este correo, inicia sesión.'
     }
   },
   logout: {

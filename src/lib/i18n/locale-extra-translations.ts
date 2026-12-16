@@ -38,8 +38,8 @@ export const extraTranslations: Record<string, string> = {
     'Accounts are not available here. You can continue without an account.',
   'No pudimos conectar. Revisa tu conexión e inténtalo de nuevo.':
     'We could not connect. Check your connection and try again.',
-  'No pudimos crear tu cuenta. Inténtalo de nuevo.':
-    'We could not create your account. Try again.',
+  'No pudimos crear tu cuenta. Si ya te registraste con este correo, inicia sesión.':
+    'We could not create your account. If you already signed up with this email, log in.',
   'Confirma tu contraseña.': 'Confirm your password.',
   'Las contraseñas no coinciden.': 'The passwords do not match.',
 
