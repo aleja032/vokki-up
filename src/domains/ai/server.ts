@@ -28,30 +28,39 @@ export function getAiCapabilityProvider(): AiCapabilityProvider {
   return mockAiProvider;
 }
 
+/**
+ * Picks the caller's own credential: the saved one first, then a key typed in
+ * this tab. `null` means they have none and only the free tier could serve them.
+ */
 export function resolveCardCaptureCredentials(input: {
-  authenticated: boolean;
   requestedSelection: AiSelection;
   transientApiKey?: string;
   savedCredential: { selection: AiSelection; apiKey: string } | null;
-}): { selection: AiSelection; apiKey: string } {
-  if (input.authenticated) {
-    if (!input.savedCredential) {
-      throw new AiBoundaryError(
+}): { selection: AiSelection; apiKey: string } | null {
+  if (input.savedCredential) return input.savedCredential;
+  if (input.transientApiKey)
+    return {
+      selection: input.requestedSelection,
+      apiKey: input.transientApiKey
+    };
+  return null;
+}
+
+/** Error for a caller without a key when the free tier is turned off. */
+export function missingCredentialError(
+  authenticated: boolean
+): AiBoundaryError {
+  return authenticated
+    ? new AiBoundaryError(
         'AUTH_REQUIRED',
         'Save a provider credential in settings before using Cards AI.',
         401
+      )
+    : new AiBoundaryError(
+        'AUTH_REQUIRED',
+        'Enter a temporary API key in settings to use Cards AI while signed out.',
+        400
       );
-    }
-    return input.savedCredential;
-  }
-  if (!input.transientApiKey) {
-    throw new AiBoundaryError(
-      'AUTH_REQUIRED',
-      'Enter a temporary API key in settings to use Cards AI while signed out.',
-      400
-    );
-  }
-  return { selection: input.requestedSelection, apiKey: input.transientApiKey };
 }
 
 export function getCardCaptureProvider(selection: AiSelection, apiKey: string) {
