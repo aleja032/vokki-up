@@ -1,21 +1,20 @@
-import Link from 'next/link';
-import { Library } from 'lucide-react';
 import { homeDashboardData } from '../data';
 import { deriveHomeDashboardData } from '../derive-home-dashboard-data';
 import type { HomeSummary } from '../home-summary.types';
-import { NextSessionCard } from './next-session-card';
-import { StatisticsStrip } from './statistics-strip';
-import { TodayActivityCard } from './today-activity-card';
-import { TodayGoalCard } from './today-goal-card';
-import { WeekOverviewCard } from './week-overview-card';
-import { WeeklyProgressCard } from './weekly-progress-card';
+import { DueCardsHand } from './due-cards-hand';
+import { GoalChestCard } from './goal-chest-card';
+import { HeroPanel } from './hero-panel';
+import { JourneyCard } from './journey-card';
+import { MissionCard } from './mission-card';
+import { UpcomingReviewsCard } from './upcoming-reviews-card';
+import { VocabularyProgressCard } from './vocabulary-progress-card';
+import { WeekLeafChart } from './week-leaf-chart';
+import { WorldsRow } from './worlds-row';
 import './home-dashboard.css';
 
 interface HomeDashboardProps {
   summary: HomeSummary | null;
 }
-
-const { copy } = homeDashboardData;
 
 export function HomeDashboard({ summary }: HomeDashboardProps) {
   if (!summary) {
@@ -27,40 +26,51 @@ export function HomeDashboard({ summary }: HomeDashboardProps) {
   }
 
   const data = deriveHomeDashboardData(summary);
-  const { nextSession, activities, stats } = data;
-  const streakDays = stats.streakDays;
+  const { nextSession, activities, stats, progress, dueHand, mission } = data;
+  // The world the user is working on: the first one with words in the deck.
+  const activeWorld =
+    data.worlds.find(world => world.learned > 0) ?? data.worlds[0];
 
   return (
     <div className="home-dashboard">
-      <header className="home-intro">
-        <div className="home-intro__copy">
-          <h1>{copy.greeting}</h1>
-          <p>
-            <span className="home-intro__support--light">
-              {copy.greetingSupport}
-            </span>
-            {streakDays ? (
-              <span className="home-intro__support--wide">
-                {copy.greetingSupportWide(streakDays)}
-              </span>
-            ) : null}
-          </p>
-        </div>
-        <Link className="home-intro__action" href="/cards/word-library">
-          <Library aria-hidden="true" size={18} strokeWidth={1.8} />
-          {copy.addFromLibrary}
-        </Link>
-      </header>
-      <div className="home-dashboard__featured">
-        <NextSessionCard data={nextSession} />
-        <TodayGoalCard progress={data.progress} />
+      <HeroPanel
+        data={nextSession}
+        words={dueHand.map(word => word.term)}
+        worldName={activeWorld?.name}
+      />
+      <div className="home-dashboard__hand-row">
+        <DueCardsHand
+          hand={dueHand}
+          href={nextSession.href}
+          totalDue={nextSession.pendingCount + nextSession.newCount}
+        />
+        <GoalChestCard progress={progress} />
       </div>
-      <StatisticsStrip stats={stats} />
-      <WeekOverviewCard data={data} />
+      <section
+        aria-label={homeDashboardData.copy.progressHeading}
+        className="home-dashboard__advance"
+      >
+        {mission && activeWorld ? (
+          <>
+            <MissionCard
+              href={nextSession.href}
+              mission={mission}
+              worldName={activeWorld.name}
+            />
+            <JourneyCard mission={mission} />
+          </>
+        ) : null}
+        <VocabularyProgressCard stats={stats} />
+      </section>
       <div className="home-dashboard__lower">
-        <TodayActivityCard activities={activities} />
-        <WeeklyProgressCard data={data} />
+        <WeekLeafChart days={progress.weeklyActivity} />
+        <UpcomingReviewsCard
+          activities={activities.filter(activity => activity.icon !== 'cards')}
+          reviewHref={nextSession.href}
+          upcoming={data.upcoming}
+        />
       </div>
+      <WorldsRow worlds={data.worlds} />
     </div>
   );
 }

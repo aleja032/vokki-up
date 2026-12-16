@@ -1,11 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { STARTER_CARDS, STARTER_GROUPS } from '../data';
 import { deriveCardsHomeSummary } from '../home-summary';
 import type { CardRating, VocabularyCard } from '../types';
 import { useBrowserState } from '@/lib/storage/use-browser-state';
 import {
+  buildAheadQueue,
   buildDueQueue,
   getLocalDateKey,
   recordReviewEvent
@@ -29,10 +30,21 @@ import { serializeSyncPayload } from '@/lib/sync/change-builders';
 import { writeBrowserValue } from '@/lib/storage/browser-storage';
 import { cardsMessages } from '../messages';
 import { resolveReviewExit } from '../review-exit';
+import { parseReviewParams, type ReviewMode } from '../review-params';
+import type { RoundSize } from '../review-round-size';
+import { getCardMemory } from '../card-memory';
+import {
+  requeueForAgain,
+  resolveNextRound,
+  summarizeRatings
+} from '../review-queue';
+import {
+  recordMemoryGain,
+  selectMemoryGains,
+  type MemoryGain
+} from '../review-memory-gains';
 
-export type ReviewRating = Exclude<CardRating, 'hard'>;
-
-export const REVIEW_RATINGS: ReviewRating[] = ['again', 'good', 'easy'];
+export const REVIEW_RATINGS: CardRating[] = ['again', 'hard', 'good', 'easy'];
 
 const intervalMessages = cardsMessages.review.intervals;
 
@@ -60,6 +72,19 @@ export function getNextIntervalLabel(
   return days === 1 ? intervalMessages.oneDay : intervalMessages.days(days);
 }
 
+function buildRoundQueue(
+  mode: ReviewMode,
+  cards: VocabularyCard[],
+  schedules: CardScheduleMap,
+  now: Date,
+  size: RoundSize,
+  excludeIds?: ReadonlySet<string>
+): VocabularyCard[] {
+  return mode === 'ahead'
+    ? buildAheadQueue(cards, schedules, now, size, excludeIds)
+    : buildDueQueue(cards, schedules, now, size, excludeIds);
+}
+
 export function useCardReview() {
   const [cards, , cardsLoaded] = useBrowserState(
     'cards/library',
@@ -83,19 +108,26 @@ export function useCardReview() {
   >('cards/review-sessions', [], isReviewSessionList);
   const [sessionCards, setSessionCards] = useState<VocabularyCard[]>([]);
   const [queue, setQueue] = useState<VocabularyCard[]>([]);
-  const [requestedGroupId] = useState<string | null>(() =>
-    typeof window === 'undefined'
-      ? null
-      : new URLSearchParams(window.location.search).get('groupId')
-  );
-  const [reviewExit] = useState(() =>
-    resolveReviewExit(
-      typeof window === 'undefined'
-        ? null
-        : new URLSearchParams(window.location.search).get('from')
+  const [reviewParams] = useState(() =>
+    parseReviewParams(
+      typeof window === 'undefined' ? '' : window.location.search
     )
   );
-  const repeatedCardIds = useRef(new Set<string>());
+  const requestedGroupId = reviewParams.groupId;
+  const roundSize = reviewParams.size;
+  const [reviewExit] = useState(() => resolveReviewExit(reviewParams.from));
+  const [mode, setMode] = useState<ReviewMode>(reviewParams.mode);
+  // Every card put in a round of this visit: follow-up rounds skip them.
+  const [answeredIds, setAnsweredIds] = useState<ReadonlySet<string>>(
+    () => new Set()
+  );
+  const scopeCards = useMemo(
+    () =>
+      requestedGroupId
+        ? cards.filter(item => item.groupId === requestedGroupId)
+        : cards,
+    [cards, requestedGroupId]
+  );
   const reviewSessionsRef = useRef(reviewSessions);
   useEffect(() => {
     reviewSessionsRef.current = reviewSessions;
@@ -111,6 +143,8 @@ export function useCardReview() {
     good: 0,
     easy: 0
   });
+  const [combo, setCombo] = useState({ current: 0, best: 0 });
+  const [memoryGains, setMemoryGains] = useState<MemoryGain[]>([]);
   const card: VocabularyCard | undefined = queue[index];
 
   useEffect(() => {
@@ -126,26 +160,31 @@ export function useCardReview() {
     let isMounted = true;
     queueMicrotask(() => {
       if (!isMounted) return;
-      const reviewCards = requestedGroupId
-        ? cards.filter(item => item.groupId === requestedGroupId)
-        : cards;
-      const dueCards = buildDueQueue(reviewCards, schedules, new Date());
-      setSessionCards(dueCards);
-      setQueue(dueCards);
+      const firstRound = buildRoundQueue(
+        mode,
+        scopeCards,
+        schedules,
+        new Date(),
+        roundSize
+      );
+      setSessionCards(firstRound);
+      setQueue(firstRound);
+      setAnsweredIds(new Set(firstRound.map(item => item.id)));
       setIsSessionLoaded(true);
     });
     return () => {
       isMounted = false;
     };
   }, [
-    cards,
     cardsLoaded,
     eventsLoaded,
     groupsLoaded,
     isSessionLoaded,
-    requestedGroupId,
+    mode,
+    roundSize,
     schedules,
     schedulesLoaded,
+    scopeCards,
     sessionsLoaded
   ]);
 
@@ -162,6 +201,19 @@ export function useCardReview() {
         rating,
         reviewedAt
       });
+      const isRecalled = rating === 'good' || rating === 'easy';
+      setCombo(current => {
+        const next = isRecalled ? current.current + 1 : 0;
+        return { current: next, best: Math.max(current.best, next) };
+      });
+      setMemoryGains(current =>
+        recordMemoryGain(current, {
+          cardId: card.id,
+          term: card.term,
+          from: getCardMemory(schedules[card.id]).level,
+          to: getCardMemory(schedule).level
+        })
+      );
       setSchedules(current => ({ ...current, [card.id]: schedule }));
       enqueueLocalSyncOperation({
         entityType: 'card-schedule',
@@ -184,26 +236,12 @@ export function useCardReview() {
         entityId: recorded.event.id,
         payload: serializeSyncPayload(recorded.event)
       });
-      if (
-        rating === 'again' &&
-        index < queue.length - 1 &&
-        !repeatedCardIds.current.has(card.id)
-      ) {
-        repeatedCardIds.current.add(card.id);
-        setQueue(current => [...current, card]);
-      }
+      if (rating === 'again')
+        setQueue(current => requeueForAgain(current, index, card));
       setIsRevealed(false);
       setIndex(current => current + 1);
     },
-    [
-      card,
-      index,
-      queue.length,
-      reviewEvents,
-      schedules,
-      setReviewEvents,
-      setSchedules
-    ]
+    [card, index, reviewEvents, schedules, setReviewEvents, setSchedules]
   );
 
   const finishReviewSession = useCallback(() => {
@@ -262,24 +300,49 @@ export function useCardReview() {
       }
       if (!isRevealed) return;
       if (event.key === '1') handleRateRef.current('again');
-      if (event.key === '2') handleRateRef.current('good');
-      if (event.key === '3') handleRateRef.current('easy');
+      if (event.key === '2') handleRateRef.current('hard');
+      if (event.key === '3') handleRateRef.current('good');
+      if (event.key === '4') handleRateRef.current('easy');
     }
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [card, isRevealed]);
 
   function handleRestart() {
-    repeatedCardIds.current.clear();
     setQueue(sessionCards);
     setIndex(0);
     setRatings({ again: 0, hard: 0, good: 0, easy: 0 });
+    setCombo({ current: 0, best: 0 });
+    setMemoryGains([]);
+    setIsRevealed(false);
+  }
+
+  // Next round, in place: a fresh queue of cards not yet seen this visit, with
+  // the round tallies reset. No navigation, so nothing reloads.
+  function handleStartNextRound() {
+    if (!nextRound) return;
+    const nextMode: ReviewMode = nextRound.kind === 'ahead' ? 'ahead' : 'due';
+    const next = buildRoundQueue(
+      nextMode,
+      scopeCards,
+      schedules,
+      new Date(),
+      roundSize,
+      answeredIds
+    );
+    if (next.length === 0) return;
+    setMode(nextMode);
+    setSessionCards(next);
+    setQueue(next);
+    setAnsweredIds(current => new Set([...current, ...next.map(c => c.id)]));
+    setIndex(0);
+    setRatings({ again: 0, hard: 0, good: 0, easy: 0 });
+    setCombo({ current: 0, best: 0 });
+    setMemoryGains([]);
     setIsRevealed(false);
   }
 
   const total = queue.length;
-  const reviewedCount =
-    ratings.again + ratings.hard + ratings.good + ratings.easy;
   const status = !isSessionLoaded
     ? 'loading'
     : sessionCards.length === 0
@@ -287,6 +350,27 @@ export function useCardReview() {
       : !card || index >= total
         ? 'complete'
         : 'reviewing';
+  const now = new Date();
+  const nextRound =
+    status !== 'complete'
+      ? null
+      : resolveNextRound({
+          size: roundSize,
+          dueRemaining: buildDueQueue(
+            scopeCards,
+            schedules,
+            now,
+            Infinity,
+            answeredIds
+          ).length,
+          aheadAvailable: buildAheadQueue(
+            scopeCards,
+            schedules,
+            now,
+            Infinity,
+            answeredIds
+          ).length
+        });
   const position = status === 'reviewing' ? Math.min(index + 1, total) : total;
   const streakDays =
     status === 'complete'
@@ -297,6 +381,9 @@ export function useCardReview() {
   return {
     status,
     reviewExit,
+    isAhead: mode === 'ahead',
+    nextRound,
+    startNextRound: handleStartNextRound,
     card,
     position,
     total,
@@ -309,12 +396,11 @@ export function useCardReview() {
       card
         ? getNextIntervalLabel(card, rating, schedules[card.id])
         : intervalMessages.again,
-    results: {
-      reviewed: reviewedCount,
-      hard: ratings.again + ratings.hard,
-      good: ratings.good,
-      easy: ratings.easy
-    },
+    memory: card ? getCardMemory(schedules[card.id]) : undefined,
+    combo: combo.current,
+    bestCombo: combo.best,
+    memoryGains: selectMemoryGains(memoryGains),
+    results: summarizeRatings(ratings),
     streakDays
   };
 }

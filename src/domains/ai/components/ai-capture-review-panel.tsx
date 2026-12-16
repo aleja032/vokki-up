@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
+import { actionPillClass } from '@/components/ui/action-pill';
 import { aiMessages } from '../messages';
 import type { CardCandidate, CaptureProposal } from '../types';
 import { AiCaptureProposalItem } from './ai-capture-proposal-item';
@@ -12,6 +13,8 @@ type AiCaptureReviewPanelProps = {
   proposals: CaptureProposal[];
   partsOfSpeech: readonly string[];
   error: string;
+  /** Non-blocking information about the proposals. */
+  notice?: string;
   /** Cancel control (a link on the full page, a button inside the hub). */
   cancel: ReactNode;
   onAcceptAll: () => void;
@@ -25,6 +28,7 @@ export function AiCaptureReviewPanel({
   proposals,
   partsOfSpeech,
   error,
+  notice,
   cancel,
   onAcceptAll,
   onRejectAll,
@@ -71,6 +75,11 @@ export function AiCaptureReviewPanel({
             {error}
           </p>
         )}
+        {notice && (
+          <p className="aicap-notice" role="status">
+            {notice}
+          </p>
+        )}
         <div className="aicap-proposals">
           {proposals.map(proposal => (
             <AiCaptureProposalItem
@@ -91,7 +100,7 @@ export function AiCaptureReviewPanel({
           <div className="aicap-savebar__actions">
             {cancel}
             <button
-              className="aicap-button aicap-button--primary aicap-button--lg"
+              className={actionPillClass('primary')}
               type="button"
               onClick={onCreate}
               disabled={!accepted}

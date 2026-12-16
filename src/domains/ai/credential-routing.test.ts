@@ -4,10 +4,9 @@ import { resolveCardCaptureCredentials } from './server';
 describe('resolveCardCaptureCredentials', () => {
   const requested = { provider: 'openai', model: 'gpt-4o-mini' } as const;
 
-  it('uses saved provider credentials for authenticated users, ignoring transient request keys', () => {
+  it('uses saved provider credentials, ignoring transient request keys', () => {
     expect(
       resolveCardCaptureCredentials({
-        authenticated: true,
         requestedSelection: requested,
         transientApiKey: 'untrusted-browser-key',
         savedCredential: {
@@ -21,33 +20,23 @@ describe('resolveCardCaptureCredentials', () => {
     });
   });
 
-  it('rejects authenticated requests without a saved credential', () => {
-    expect(() =>
+  it('uses a typed key when there is no saved credential', () => {
+    expect(
       resolveCardCaptureCredentials({
-        authenticated: true,
         requestedSelection: requested,
         transientApiKey: 'browser-key',
         savedCredential: null
       })
-    ).toThrow('Save a provider credential');
+    ).toEqual({ selection: requested, apiKey: 'browser-key' });
   });
 
-  it('allows only transient keys for anonymous requests and rejects missing keys', () => {
+  it('resolves to no own credential without a saved or typed key', () => {
     expect(
       resolveCardCaptureCredentials({
-        authenticated: false,
-        requestedSelection: requested,
-        transientApiKey: 'anonymous-secret',
-        savedCredential: null
-      })
-    ).toEqual({ selection: requested, apiKey: 'anonymous-secret' });
-    expect(() =>
-      resolveCardCaptureCredentials({
-        authenticated: false,
         requestedSelection: requested,
         transientApiKey: undefined,
         savedCredential: null
       })
-    ).toThrow('temporary API key');
+    ).toBeNull();
   });
 });

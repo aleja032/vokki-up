@@ -1,0 +1,239 @@
+@reference 'tailwindcss';
+
+/*
+ * Folder list. Phones: a title row with a link that expands the list, and a
+ * scrolling row of 148px folder cards (name, count, due dot) that becomes a
+ * two-column list when expanded. From 761px: a sticky side card with a title,
+ * a search field, a scrolling list and a dashed add button.
+ */
+
+.folder-list {
+  @apply flex flex-col gap-2.5;
+}
+
+.folder-list__head {
+  @apply flex items-center justify-between;
+}
+
+.folder-list__head h2 {
+  @apply m-0 text-[17px] font-bold;
+}
+
+.folder-list__total,
+.folder-list__search {
+  @apply hidden;
+}
+
+/* The rail holds the folders and the add tile; it scrolls sideways on phones. */
+.folder-list__rail {
+  @apply -mx-5 flex gap-2.5 overflow-x-auto px-5 pt-0.5 pb-1;
+
+  scrollbar-width: none;
+}
+
+.folder-list__rail::-webkit-scrollbar {
+  @apply hidden;
+}
+
+.folder-list[data-expanded='true'] .folder-list__rail {
+  @apply mx-0 grid grid-cols-2 overflow-x-visible px-0;
+}
+
+.folder-list__scroller,
+.folder-list__nav {
+  @apply contents;
+}
+
+.folder-list__text {
+  @apply flex min-w-0 flex-col;
+}
+
+.folder-list__item {
+  @apply box-border flex w-37 shrink-0 cursor-pointer flex-col items-stretch gap-2.5 rounded-[20px] border-[1.5px] border-solid border-(--line) bg-(--surface) p-3.5 text-left text-(--ink);
+  transition: var(--hover-transition);
+}
+
+.folder-list__item[aria-pressed='true'] {
+  @apply border-2 border-(--ink);
+}
+
+.folder-list[data-expanded='true'] .folder-list__item {
+  @apply w-full;
+}
+
+/* Color marker: a soft chip behind the folder icon, in the folder color. "Todas"
+   has no color and keeps the muted surface. */
+.folder-list__chip {
+  @apply flex size-9 shrink-0 items-center justify-center rounded-(--radius-14) bg-(--surface-muted) text-(--ink-soft);
+}
+
+.folder-list__chip--colored {
+  @apply bg-(--folder-bg) text-(--folder-ink);
+}
+
+.folder-list__item[data-folder-color][aria-pressed='true'] {
+  @apply border-(--folder-ink);
+}
+
+/* On phones the label and the long count stack inside one block. */
+.folder-list__label {
+  @apply block min-w-0 truncate text-[15.5px] leading-[1.2] font-bold;
+}
+
+.folder-list__count {
+  @apply hidden;
+}
+
+.folder-list__count-long {
+  @apply block min-w-0 truncate text-[12.5px] text-(--ink-soft);
+}
+
+.folder-list__due {
+  @apply flex min-h-3.5 items-center gap-1.5;
+}
+
+.folder-list__dot {
+  @apply size-2 shrink-0 rounded-full;
+  background-color: var(--due-now);
+}
+
+.folder-list__due .pixel-label {
+  @apply text-[10.5px] tracking-[1px] whitespace-nowrap;
+}
+
+.folder-list__empty {
+  @apply m-0 flex w-37 shrink-0 items-center px-1 text-[14px] text-(--ink-soft);
+}
+
+.folder-list__add {
+  @apply box-border flex w-37 shrink-0 cursor-pointer flex-col items-start justify-between gap-2.5 rounded-[20px] border-[1.5px] border-dashed border-(--line) bg-transparent p-3.5 text-left text-[15px] font-bold text-(--indigo);
+  transition: var(--hover-transition);
+}
+
+.folder-list[data-expanded='true'] .folder-list__add {
+  @apply col-span-2 w-full flex-row items-center justify-center;
+}
+
+.folder-list__item:focus-visible,
+.folder-list__add:focus-visible {
+  @apply outline-3 outline-offset-3 outline-(--focus-ring) outline-solid;
+}
+
+@media (hover: hover) {
+  .folder-list__item[aria-pressed='false']:hover,
+  .folder-list__add:hover {
+    border-color: var(--hover-accent);
+    color: var(--indigo);
+  }
+}
+
+@media (min-width: 761px) {
+  .folder-list {
+    @apply sticky top-5 w-70 shrink-0 gap-3 rounded-3xl border border-solid border-(--line) bg-(--surface) p-4;
+  }
+
+  .folder-list__head {
+    @apply px-1 py-0.5;
+  }
+
+  .folder-list__head h2 {
+    @apply text-[16px] tracking-[-0.2px];
+  }
+
+  .folder-list__total {
+    @apply block text-[13px] text-(--ink-soft);
+  }
+
+  .folder-list .folder-list__toggle {
+    @apply hidden;
+  }
+
+  .folder-list .folder-list__search {
+    @apply flex min-h-11 rounded-(--radius-14);
+  }
+
+  .folder-list__rail,
+  .folder-list[data-expanded='true'] .folder-list__rail {
+    @apply contents;
+  }
+
+  .folder-list__scroller {
+    @apply relative block;
+  }
+
+  /* A soft fade tells the list can scroll. The list keeps the fade's height as
+     bottom padding, so the last folder always scrolls clear of it. */
+  .folder-list__scroller::after {
+    @apply pointer-events-none absolute inset-x-0 bottom-0 h-9 content-[''];
+    background: linear-gradient(180deg, transparent, var(--surface));
+  }
+
+  .folder-list__nav {
+    @apply flex max-h-125 flex-col items-stretch gap-0.5 overflow-y-auto pr-0.5 pb-9;
+  }
+
+  .folder-list__text {
+    @apply contents;
+  }
+
+  .folder-list__chip {
+    @apply size-8 rounded-[10px];
+  }
+
+  .folder-list__item,
+  .folder-list[data-expanded='true'] .folder-list__item {
+    @apply relative min-h-11 w-full flex-row items-center justify-start gap-2.5 rounded-(--radius-14) border-0 bg-transparent py-0 pr-3.5 pl-4.5 text-[15px] font-semibold;
+  }
+
+  .folder-list__item[aria-pressed='true'] {
+    @apply border-0 bg-(--indigo-soft) font-extrabold text-(--indigo);
+  }
+
+  .folder-list__item[aria-pressed='true']::before {
+    @apply absolute inset-y-2.5 left-0 w-1 rounded-full bg-(--brand-line) content-[''];
+  }
+
+  /* A colored folder paints its own selection: its bar, its tint. */
+  .folder-list__item[data-folder-color][aria-pressed='true'] {
+    @apply bg-(--folder-bg) text-(--ink);
+  }
+
+  .folder-list__item[data-folder-color][aria-pressed='true']::before {
+    @apply bg-(--folder-ink);
+  }
+
+  .folder-list__item[data-folder-color][aria-pressed='true']
+    .folder-list__chip {
+    @apply bg-(--surface);
+  }
+
+  .folder-list__label {
+    @apply flex-1 font-[inherit] text-[15px] leading-normal;
+  }
+
+  .folder-list__count {
+    @apply block shrink-0 text-[13px] font-bold text-(--ink-soft);
+  }
+
+  .folder-list__count-long,
+  .folder-list__due {
+    @apply hidden;
+  }
+
+  .folder-list__empty {
+    @apply w-auto px-3.5 py-3;
+  }
+
+  .folder-list__add,
+  .folder-list[data-expanded='true'] .folder-list__add {
+    @apply min-h-11.5 w-full flex-row items-center justify-center gap-2 rounded-(--radius-14) font-extrabold;
+  }
+}
+
+.folder-list__hint {
+  @apply m-0 text-[13px] leading-snug text-(--ink-soft);
+}
+
+.folder-list__hint-link {
+  @apply -mt-1 hidden min-h-11 items-center self-start text-[14px] font-bold text-(--indigo) underline underline-offset-3 min-[761px]:inline-flex;
+}

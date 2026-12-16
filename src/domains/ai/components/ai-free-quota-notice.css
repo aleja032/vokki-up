@@ -1,0 +1,13 @@
+@reference 'tailwindcss';
+
+.ai-free-quota {
+  @apply m-0 flex min-w-0 flex-col items-start gap-1 rounded-(--radius-14) bg-(--surface-muted) px-4 py-2.5 text-[13px] leading-[1.45] wrap-anywhere text-(--ink-soft);
+}
+
+.ai-free-quota[data-kind='exhausted'] {
+  @apply text-(--ink);
+}
+
+.ai-free-quota a {
+  @apply font-semibold text-(--indigo) underline underline-offset-2;
+}

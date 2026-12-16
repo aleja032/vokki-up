@@ -1,0 +1,64 @@
+@reference 'tailwindcss';
+
+.review-ratings {
+  @apply flex flex-col gap-2.5;
+}
+
+.review-ratings__prompt {
+  @apply text-center text-[13px] text-(--ink-soft) md:text-sm;
+}
+
+.review-ratings__grid {
+  @apply grid grid-cols-2 gap-2.5 md:grid-cols-4;
+}
+
+.review-rating {
+  --rating-dot: var(--brand);
+  @apply flex h-full min-h-16 min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-(--radius-22) border-[1.5px] border-solid border-(--line) bg-(--surface) px-1.5 py-2 text-(--ink);
+  transition: var(--hover-transition);
+}
+
+.review-rating[data-tone='again'] {
+  --rating-dot: var(--coral);
+}
+
+.review-rating[data-tone='hard'] {
+  --rating-dot: var(--brand);
+}
+
+.review-rating[data-tone='good'] {
+  --rating-dot: var(--due-soon);
+}
+
+.review-rating[data-tone='easy'] {
+  --rating-dot: var(--due-safe);
+}
+
+.review-rating__when {
+  @apply flex items-center gap-1.5;
+}
+
+.review-rating__dot {
+  @apply size-2 flex-none rounded-full bg-(--rating-dot);
+}
+
+.review-rating__label {
+  @apply text-base leading-snug font-extrabold wrap-anywhere;
+}
+
+.review-rating .review-rating__hint {
+  @apply text-[10.5px] text-(--ink-soft);
+}
+
+@media (hover: hover) {
+  .review-rating:hover {
+    border-color: var(--hover-accent);
+    box-shadow: var(--hover-shadow);
+    transform: translateY(var(--lift-1));
+  }
+
+  .review-rating:active {
+    box-shadow: none;
+    transform: none;
+  }
+}

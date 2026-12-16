@@ -180,7 +180,9 @@ export const aiMessages = createLocalizedMessages({
     acceptOne: 'Acepta al menos una propuesta antes de crear las tarjetas.',
     incomplete:
       'Alguna propuesta aceptada está incompleta. Edítala antes de guardar.',
-    imageUnreadable: 'No pudimos leer la imagen. Elígela de nuevo.'
+    imageUnreadable: 'No pudimos leer la imagen. Elígela de nuevo.',
+    imageFailedTextKept:
+      'No pudimos procesar la imagen. Conservamos las palabras que escribiste para que las revises.'
   },
   panes: {
     imageTitle: 'Desde una imagen',
@@ -246,6 +248,23 @@ export const aiMessages = createLocalizedMessages({
     listLabel: 'Tarjetas creadas',
     done: 'Listo',
     createMore: 'Crear más'
+  },
+  freeQuota: {
+    remaining: (count: number, limit: number) =>
+      count === 1
+        ? `Te queda 1 de ${limit} palabras gratis hoy.`
+        : `Te quedan ${count} de ${limit} palabras gratis hoy.`,
+    exhausted:
+      'Se acabó la IA gratis por hoy. Agrega tu propia API key para seguir o vuelve mañana.',
+    addKeyLink: 'Agregar mi API key',
+    unavailable:
+      'La IA gratis no está disponible ahora. Inténtalo más tarde o agrega tu propia API key en Ajustes.',
+    textTooLong:
+      'La IA gratis acepta hasta 1000 caracteres. Acorta el texto o agrega tu propia API key en Ajustes.',
+    truncated:
+      'La IA gratis encontró más palabras de las que podía incluir en esta solicitud, así que te mostramos solo una parte.',
+    imageLimit:
+      'Ya usaste las imágenes gratis de hoy. Puedes seguir escribiendo las palabras o agregar tu propia API key en Ajustes.'
   },
   autofill: {
     unconfigured:

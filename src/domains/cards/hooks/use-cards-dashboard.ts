@@ -2,9 +2,21 @@
 
 import { useMemo, useState } from 'react';
 import { CARD_PARTS_OF_SPEECH } from '../card-create.schema';
+import {
+  ALL_CARD_STATUSES,
+  countCardStatuses,
+  matchesStatusFilter,
+  type CardStatusFilter
+} from '../card-status';
 import { STARTER_CARDS, STARTER_GROUPS } from '../data';
-import { deleteGroupMovingCards } from '../delete-group';
+import { canDeleteGroup, deleteGroupMovingCards } from '../delete-group';
+import { getGroupDisplayName } from '../group-display';
 import { isCardList, isGroupList } from '../library-validators';
+import {
+  collectOtherGroupNames,
+  updateGroupDetails,
+  type GroupPatch
+} from '../update-group';
 import { cardsMessages } from '../messages';
 import { isMastered } from '../scheduling/mastery';
 import { buildDueQueue } from '../scheduling/progress';
@@ -20,10 +32,14 @@ import {
   ensureDefaultGroups
 } from '../word-library/default-groups';
 import { collectionChangeBuilder } from '@/lib/sync/change-builders';
-import { enqueueLocalSyncOperation } from '@/lib/sync/local-queue';
+import {
+  discardQueuedCardReviews,
+  enqueueLocalSyncOperation
+} from '@/lib/sync/local-queue';
 import { useTrackedBrowserState } from '@/lib/sync/use-tracked-browser-state';
 import { useBrowserState } from '@/lib/storage/use-browser-state';
 import { removePersonalCards } from '../personal-card-removal';
+import { useReviewRoundSize } from './use-review-round-size';
 
 const cardChanges = collectionChangeBuilder<VocabularyCard>('card');
 const groupChanges = collectionChangeBuilder<CardGroup>('card-group');
@@ -32,7 +48,7 @@ export const ALL_GROUPS_ID = 'all';
 const ALL_CATEGORIES = cardsMessages.overview.allCategories;
 const CATEGORY_FILTERS = [ALL_CATEGORIES, ...CARD_PARTS_OF_SPEECH];
 
-export type GroupView = 'overview' | 'new' | 'detail';
+export type GroupView = 'overview' | 'new';
 
 export function useCardsDashboard() {
   const [cards, setCards, areCardsLoaded] = useTrackedBrowserState(
@@ -55,24 +71,30 @@ export function useCardsDashboard() {
       [],
       isReviewEventList
     );
+  const [roundSize] = useReviewRoundSize();
   const [activeGroupId, setActiveGroupId] = useState(ALL_GROUPS_ID);
   const [activeCategory, setActiveCategory] = useState<string>(ALL_CATEGORIES);
+  const [activeStatus, setActiveStatus] =
+    useState<CardStatusFilter>(ALL_CARD_STATUSES);
   const [searchText, setSearchText] = useState('');
+  const [groupSearchText, setGroupSearchText] = useState('');
   const [groupView, setGroupView] = useState<GroupView>('overview');
-  // The open group detail is independent from the library filter above.
-  const [openGroupId, setOpenGroupId] = useState<string | undefined>();
   // Editor UI state: it only overlays the page on narrow screens.
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [editorKey, setEditorKey] = useState(0);
-  const [editorGroupId, setEditorGroupId] = useState<string | undefined>();
-  const [editorReturnView, setEditorReturnView] =
-    useState<GroupView>('overview');
+  const [editingCardId, setEditingCardId] = useState<string | undefined>();
 
   const now = new Date();
   const activeGroup = groups.find(group => group.id === activeGroupId);
-  const openGroup = groups.find(group => group.id === openGroupId);
-  const dueCount = buildDueQueue(cards, schedules, now).length;
+  // What one round holds: the picked round size or what is due, the smaller.
+  const dueCount = buildDueQueue(cards, schedules, now, roundSize).length;
   const existingTerms = useMemo(() => cards.map(card => card.term), [cards]);
+  const editingCard = cards.find(card => card.id === editingCardId);
+  const editingExistingTerms = useMemo(
+    () =>
+      cards.filter(card => card.id !== editingCardId).map(card => card.term),
+    [cards, editingCardId]
+  );
 
   const groupTiles = groups.map(group => {
     const groupCards = cards.filter(card => card.groupId === group.id);
@@ -83,9 +105,18 @@ export function useCardsDashboard() {
     };
   });
 
-  const filteredCards = cards.filter(card => {
-    const belongsToGroup =
-      activeGroupId === ALL_GROUPS_ID || card.groupId === activeGroupId;
+  const cardsInGroup = cards.filter(
+    card => activeGroupId === ALL_GROUPS_ID || card.groupId === activeGroupId
+  );
+  const statusCounts = countCardStatuses(cardsInGroup, schedules, now);
+
+  const filteredCards = cardsInGroup.filter(card => {
+    const belongsToStatus = matchesStatusFilter(
+      activeStatus,
+      card.id,
+      schedules,
+      now
+    );
     const belongsToCategory =
       activeCategory === ALL_CATEGORIES || card.partOfSpeech === activeCategory;
     const query = searchText.trim().toLocaleLowerCase();
@@ -94,47 +125,72 @@ export function useCardsDashboard() {
       [card.term, card.meaning, ...card.tags].some(value =>
         value.toLocaleLowerCase().includes(query)
       );
-    return belongsToGroup && belongsToCategory && matchesSearch;
+    return belongsToStatus && belongsToCategory && matchesSearch;
   });
 
-  const openGroupCards = openGroup
-    ? cards.filter(card => card.groupId === openGroup.id)
+  // Quick stats and rules of the selected folder (none for "Todas"). The
+  // review count is what one round holds, so the review button matches it.
+  const activeGroupCards = activeGroup
+    ? cards.filter(card => card.groupId === activeGroup.id)
     : [];
-  const openGroupStats = {
-    dueCount: buildDueQueue(openGroupCards, schedules, now, Infinity).length,
-    masteredPercent: openGroupCards.length
-      ? Math.round(
-          (openGroupCards.filter(card => isMastered(schedules[card.id]))
-            .length /
-            openGroupCards.length) *
-            100
-        )
-      : 0
-  };
+  const activeGroupStats = activeGroup
+    ? {
+        dueCount: buildDueQueue(activeGroupCards, schedules, now, Infinity)
+          .length,
+        masteredPercent: activeGroupCards.length
+          ? Math.round(
+              (activeGroupCards.filter(card => isMastered(schedules[card.id]))
+                .length /
+                activeGroupCards.length) *
+                100
+            )
+          : 0,
+        isDeletable: canDeleteGroup(activeGroup, activeGroupCards)
+      }
+    : undefined;
+  const reviewGroup = activeGroup
+    ? {
+        id: activeGroup.id,
+        name: getGroupDisplayName(activeGroup),
+        dueCount: buildDueQueue(activeGroupCards, schedules, now, roundSize)
+          .length
+      }
+    : undefined;
 
   function openEditor() {
-    setEditorReturnView(groupView);
-    setEditorGroupId(groupView === 'detail' ? openGroup?.id : undefined);
     setEditorKey(key => key + 1);
     setIsEditorOpen(true);
-    if (groupView === 'detail') setGroupView('overview');
+  }
+
+  function editCard(cardId: string) {
+    setEditingCardId(cardId);
+  }
+
+  function closeCardEdit() {
+    setEditingCardId(undefined);
+  }
+
+  // Replaces the edited card in place; its schedule and history stay untouched.
+  function saveEditedCard(card: VocabularyCard) {
+    setCards(currentCards =>
+      currentCards.map(current => (current.id === card.id ? card : current))
+    );
+    setEditingCardId(undefined);
   }
 
   function closeEditor() {
     setIsEditorOpen(false);
     setEditorKey(key => key + 1);
-    setEditorGroupId(undefined);
-    setGroupView(editorReturnView);
   }
 
   function saveCard(card: VocabularyCard) {
     setCards(currentCards => [card, ...currentCards]);
     setActiveGroupId(ALL_GROUPS_ID);
     setActiveCategory(ALL_CATEGORIES);
+    setActiveStatus(ALL_CARD_STATUSES);
     setSearchText('');
     setIsEditorOpen(false);
     setEditorKey(key => key + 1);
-    setEditorGroupId(undefined);
     setGroupView('overview');
   }
 
@@ -143,6 +199,7 @@ export function useCardsDashboard() {
     setCards(currentCards => [...newCards, ...currentCards]);
     setActiveGroupId(ALL_GROUPS_ID);
     setActiveCategory(ALL_CATEGORIES);
+    setActiveStatus(ALL_CARD_STATUSES);
     setSearchText('');
   }
 
@@ -154,6 +211,7 @@ export function useCardsDashboard() {
     const nextData = removePersonalCards(currentData, cardIds);
     if (nextData === currentData) return;
 
+    discardQueuedCardReviews(cardIds);
     for (const cardId of cardIds) {
       if (!schedules[cardId]) continue;
       enqueueLocalSyncOperation({
@@ -191,8 +249,11 @@ export function useCardsDashboard() {
 
   function createGroup(newGroup: CardGroup) {
     setGroups(currentGroups => [...currentGroups, newGroup]);
-    setOpenGroupId(newGroup.id);
-    setGroupView('detail');
+    setActiveGroupId(newGroup.id);
+    setActiveCategory(ALL_CATEGORIES);
+    setActiveStatus(ALL_CARD_STATUSES);
+    setSearchText('');
+    setGroupView('overview');
   }
 
   // Removes a group and moves its cards to "Otros". Both lists go through the
@@ -204,15 +265,16 @@ export function useCardsDashboard() {
     if (result.groups === groups) return;
     setGroups(result.groups);
     if (result.cards !== cards) setCards(result.cards);
-    if (openGroupId === groupId) setOpenGroupId(undefined);
     if (activeGroupId === groupId) setActiveGroupId(ALL_GROUPS_ID);
-    if (editorGroupId === groupId) setEditorGroupId(undefined);
     setGroupView('overview');
   }
 
-  function openGroupById(groupId: string) {
-    setOpenGroupId(groupId);
-    setGroupView('detail');
+  // Renames and/or recolors a group through the same tracked setter as create
+  // and delete, so the sync queue gets one upsert and local storage follows.
+  function updateGroup(groupId: string, patch: GroupPatch) {
+    if (!areGroupsLoaded) return;
+    const nextGroups = updateGroupDetails(groups, groupId, patch);
+    if (nextGroups !== groups) setGroups(nextGroups);
   }
 
   function startGroupCreation() {
@@ -225,6 +287,7 @@ export function useCardsDashboard() {
     setEditorKey(key => key + 1);
     setActiveGroupId(ALL_GROUPS_ID);
     setActiveCategory(ALL_CATEGORIES);
+    setActiveStatus(ALL_CARD_STATUSES);
     setSearchText(term);
     setGroupView('overview');
   }
@@ -238,25 +301,36 @@ export function useCardsDashboard() {
     now,
     dueCount,
     existingTerms,
+    editingCard,
+    editingExistingTerms,
     groupTiles,
     categories: CATEGORY_FILTERS,
     filteredCards,
+    statusCounts,
     activeGroup,
     activeGroupId,
-    openGroup,
-    openGroupCards,
-    openGroupStats,
+    activeGroupStats,
+    activeGroupOtherNames: activeGroup
+      ? collectOtherGroupNames(groups, activeGroup.id)
+      : [],
+    reviewGroup,
     activeCategory,
+    activeStatus,
     searchText,
+    groupSearchText,
     groupView,
     isEditorOpen,
     editorKey,
-    editorGroupId,
     setActiveGroupId,
     setActiveCategory,
+    setActiveStatus,
     setSearchText,
+    setGroupSearchText,
     setGroupView,
     openEditor,
+    editCard,
+    closeCardEdit,
+    saveEditedCard,
     closeEditor,
     saveCard,
     addCards,
@@ -264,8 +338,8 @@ export function useCardsDashboard() {
     addWordLibraryEntries,
     isLibraryReady: areCardsLoaded && areGroupsLoaded,
     createGroup,
+    updateGroup,
     deleteGroup,
-    openGroupById,
     startGroupCreation,
     viewExistingCard
   };

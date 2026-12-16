@@ -5,6 +5,7 @@ import type { AiProvider, AppTheme } from './types';
 export const settingsMessages = createLocalizedMessages({
   title: 'Ajustes',
   tabsLabel: 'Secciones de ajustes',
+  back: 'Volver',
   tabs: {
     profile: 'Perfil',
     provider: 'Proveedor IA'
@@ -36,7 +37,18 @@ export const settingsMessages = createLocalizedMessages({
     exportNarrow: 'Exportar tarjetas y notas',
     exportWide: 'Exportar mis datos',
     deleteAll: 'Borrar todos mis datos',
-    save: 'Guardar cambios'
+    save: 'Guardar cambios',
+    name: {
+      edit: 'Editar nombre',
+      label: 'Nombre',
+      save: 'Guardar',
+      saving: 'Guardando…',
+      cancel: 'Cancelar',
+      errors: {
+        invalid: 'Escribe un nombre de hasta 60 caracteres.',
+        saveFailed: 'No se pudo guardar tu nombre. Inténtalo de nuevo.'
+      }
+    }
   },
   themes: {
     light: 'Claro',
@@ -105,7 +117,8 @@ export const settingsMessages = createLocalizedMessages({
   connectionStatus: {
     unconfigured: {
       title: 'Sin configurar',
-      text: () => 'Agrega una API key para activar las funciones con IA.'
+      text: () =>
+        'Sin API key solo puedes usar la IA gratis de cada día, si está disponible. Agrega una para usarla sin ese límite.'
     },
     untested: {
       title: 'Configurado, sin probar',

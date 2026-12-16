@@ -1,0 +1,217 @@
+@reference 'tailwindcss';
+
+/*
+ * Mi mazo library (proposal D), on the page ground: below the folder header
+ * (folder-header.css), a toolbar (search, type select, status filter) and the
+ * cards. The status filter takes the place of the artboard legend (dot and
+ * label per state). Phones: the search box (the type select sits inside its
+ * right side), the status as underlined text tabs with counts, then a single
+ * column of rows and a "show more" link. The only chips of the page are the
+ * folders. From 761px: one wrapping toolbar row, a grid of tiles (250px
+ * minimum) and a numbered pager.
+ */
+
+.deck-library {
+  --selection-dock-gap: 1rem;
+  @apply flex min-w-0 flex-1 flex-col gap-3;
+}
+
+/* Phones: the search box (and, for the whole deck, the manage button) on one
+   row, the status tabs on the next. */
+.deck-library__toolbar {
+  @apply flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1;
+}
+
+.deck-library__find {
+  @apply relative min-w-0 flex-1;
+}
+
+.deck-library__search {
+  @apply min-h-12 w-full min-w-0 gap-3;
+}
+
+.deck-library__manage {
+  @apply inline-flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-2xl border-[1.5px] border-solid border-(--line) bg-(--surface) p-0 text-(--ink-soft) min-[761px]:hidden;
+  transition: var(--hover-transition);
+}
+
+.deck-library__manage:focus-visible {
+  @apply outline-3 outline-offset-3 outline-(--focus-ring) outline-solid;
+}
+
+@media (max-width: 760px) {
+  /* Type filter: the native select laid transparent over a 44px face inside the
+     right side of the search box (a filter icon; the chosen type next to it
+     while one narrows the list). The browser still provides the menu. */
+  .deck-library .deck-library__find .deck-library__type {
+    @apply absolute top-1/2 right-1 h-11 min-h-0 min-w-11 -translate-y-1/2 justify-center rounded-xl border-0 bg-transparent px-2.5 text-(--ink-soft);
+  }
+
+  .deck-library__find .select-field__label,
+  .deck-library__find .select-field__icon {
+    @apply hidden;
+  }
+
+  .deck-library__find .select-field__face {
+    @apply flex items-center gap-1.5;
+  }
+
+  .deck-library__find .select-field__current {
+    @apply hidden max-w-24 truncate text-[13px] font-bold;
+  }
+
+  .deck-library__find .select-field__control {
+    @apply absolute inset-0 size-full cursor-pointer p-0 opacity-0;
+  }
+
+  .deck-library .deck-library__find .deck-library__type[data-active='true'] {
+    @apply bg-(--indigo-soft) text-(--indigo);
+  }
+
+  .deck-library__type[data-active='true'] .select-field__current {
+    @apply block;
+  }
+
+  .deck-library__search {
+    @apply pr-14;
+  }
+
+  .deck-library__find:has([data-active='true']) .deck-library__search {
+    @apply pr-32;
+  }
+
+  /* Status: text tabs, not chips. One row with the counts, ink for the
+     selected one and a 2px indigo underline. */
+  .deck-library .deck-library__status {
+    @apply w-full basis-full flex-nowrap gap-x-5 self-auto overflow-x-auto border-b border-solid border-b-(--line);
+    scrollbar-width: none;
+  }
+
+  .deck-library .deck-library__status::-webkit-scrollbar {
+    @apply hidden;
+  }
+
+  .deck-library .deck-library__status .segmented-toggle__option {
+    @apply min-h-11 px-0.5 text-[14px] font-semibold text-(--ink-soft);
+  }
+
+  .deck-library
+    .deck-library__status
+    .segmented-toggle__option[aria-pressed='true'] {
+    @apply font-extrabold text-(--ink);
+    box-shadow: inset 0 -2px 0 var(--indigo);
+  }
+
+  .deck-library .deck-library__status .segmented-toggle__dot {
+    @apply hidden;
+  }
+
+  .deck-library .deck-library__status .segmented-toggle__count {
+    @apply inline text-[13px] opacity-100;
+  }
+}
+
+/* Phones: one column of rows (vocabulary-card-item.css). */
+.deck-library__grid {
+  @apply grid grid-cols-1 gap-2.5;
+}
+
+.deck-library__empty {
+  @apply m-0 px-4 py-8 text-center text-[14px] text-(--ink-soft);
+}
+
+.deck-library__more {
+  @apply flex items-center justify-between gap-3;
+}
+
+.deck-library__shown {
+  @apply ml-auto text-[13px] text-(--ink-soft);
+}
+
+.deck-pagination {
+  @apply flex flex-col items-center gap-3 pt-1;
+}
+
+.deck-pagination__pages {
+  @apply flex flex-wrap items-center justify-center gap-2;
+}
+
+.deck-pagination__button {
+  @apply inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-(--radius-14) border-[1.5px] border-solid border-(--line) bg-(--surface) px-3 text-[14.5px] font-bold text-(--ink);
+  transition: var(--hover-transition);
+}
+
+.deck-pagination__button[aria-current='page'] {
+  @apply border-transparent bg-(--indigo-soft) font-extrabold text-(--indigo);
+  box-shadow: inset 0 0 0 2px var(--brand-line);
+}
+
+.deck-pagination__button:disabled {
+  @apply cursor-default opacity-40;
+}
+
+.deck-pagination__gap {
+  @apply px-0.5 text-(--ink-soft);
+}
+
+.deck-pagination__status {
+  @apply text-[13px] text-(--ink-soft) tabular-nums;
+}
+
+@media (hover: hover) {
+  .deck-pagination__button:not(:disabled, [aria-current='page']):hover {
+    border-color: var(--hover-accent);
+    color: var(--indigo);
+  }
+}
+
+@media (min-width: 761px) {
+  .deck-library {
+    @apply flex-[1_1_560px] gap-4.5;
+  }
+
+  /* Wide screens, as the artboard: search and type on the first row, the status
+     filter (legend) on the row below. */
+  .deck-library__toolbar {
+    @apply flex flex-wrap gap-x-3 gap-y-3;
+  }
+
+  /* The search box wrapper is a phone concept: here the search and the type
+     select are toolbar items of their own. */
+  .deck-library__find {
+    @apply contents;
+  }
+
+  .deck-library .deck-library__status {
+    @apply order-3 flex w-full max-w-full;
+  }
+
+  .deck-library__search {
+    @apply order-1 flex-[1_1_300px] gap-2.5;
+  }
+
+  .deck-library .deck-library__type {
+    @apply order-2 flex w-auto;
+  }
+
+  .deck-library__grid {
+    @apply grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] gap-4;
+  }
+
+  .deck-library__empty {
+    @apply py-10 text-[15px];
+  }
+
+  .deck-pagination {
+    @apply flex-row flex-wrap justify-between gap-3 pt-1.5;
+  }
+
+  .deck-pagination__status {
+    @apply text-[14px];
+  }
+}
+
+/* Phones show a chevron on every row instead of this hint. */
+.deck-library__hint {
+  @apply m-0 -mb-2 hidden text-[12.5px] text-(--ink-soft) min-[761px]:block;
+}

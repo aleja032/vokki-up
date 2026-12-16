@@ -4,6 +4,11 @@ import { useState } from 'react';
 import { requestCardCapture } from '../client';
 import { deduplicateCaptureCandidates } from '../capture-candidates';
 import { countCaptureTerms, MAX_CAPTURE_TERMS } from '../capture-terms';
+import { runCaptureRequests } from '../capture-requests';
+import {
+  describeCaptureError,
+  selectTruncationNotice
+} from '../free-quota-notice';
 import { aiMessages } from '../messages';
 import type {
   CapturedCardSummary,
@@ -34,6 +39,7 @@ export function useCardCaptureFlow(
   const [createdCards, setCreatedCards] = useState<CapturedCardSummary[]>([]);
   const [createdGroupName, setCreatedGroupName] = useState('');
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Groups load asynchronously: fall back to the first one until the user picks.
@@ -44,6 +50,7 @@ export function useCardCaptureFlow(
   /** Resolves true when proposals are ready to review. */
   async function generate(only?: CaptureSourceKind): Promise<boolean> {
     setError('');
+    setNotice('');
     const sentText = only === 'image' ? '' : text.trim();
     const sentImage = only === 'text' ? null : image;
     if (!navigator.onLine) {
@@ -69,33 +76,12 @@ export function useCardCaptureFlow(
 
     setIsSubmitting(true);
     try {
-      const sources: Array<{
-        source: 'typed' | 'image';
-        promise: Promise<{ candidates: CardCandidate[] }>;
-      }> = [];
-      if (sentText) {
-        sources.push({
-          source: 'typed',
-          promise: requestCardCapture({ kind: 'text', text: sentText })
-        });
-      }
-      if (sentImage) {
-        const base64 = await fileToBase64(sentImage);
-        sources.push({
-          source: 'image',
-          promise: requestCardCapture({
-            kind: 'image',
-            mimeType: sentImage.type as 'image/jpeg' | 'image/png',
-            base64
-          })
-        });
-      }
-      const results = await Promise.all(
-        sources.map(async entry => ({
-          source: entry.source,
-          result: await entry.promise
-        }))
-      );
+      const { results, partialError } = await runCaptureRequests({
+        text: sentText,
+        image: sentImage,
+        request: requestCardCapture,
+        readImage: fileToBase64
+      });
       const uniqueCandidates = deduplicateCaptureCandidates(
         results.flatMap(({ source, result }) =>
           result.candidates.map(candidate => ({ source, candidate }))
@@ -110,16 +96,16 @@ export function useCardCaptureFlow(
         status: 'pending' as const
       }));
       if (!nextProposals.length) {
-        setError(messages.noVocabulary);
+        setError(partialError || messages.noVocabulary);
         return false;
       }
       setProposals(nextProposals);
+      setError(partialError);
+      setNotice(selectTruncationNotice(results.map(({ result }) => result)));
       setStep('review');
       return true;
     } catch (captureError) {
-      setError(
-        captureError instanceof Error ? captureError.message : messages.failed
-      );
+      setError(describeCaptureError(captureError, messages.failed));
       return false;
     } finally {
       setIsSubmitting(false);
@@ -191,6 +177,7 @@ export function useCardCaptureFlow(
   function backToAdd() {
     setProposals([]);
     setError('');
+    setNotice('');
     setStep('add');
   }
 
@@ -201,6 +188,7 @@ export function useCardCaptureFlow(
     setCreatedCards([]);
     setCreatedGroupName('');
     setError('');
+    setNotice('');
     setStep('add');
   }
 
@@ -218,6 +206,7 @@ export function useCardCaptureFlow(
     createdGroupName,
     partsOfSpeech: library.partsOfSpeech,
     error,
+    notice,
     isSubmitting,
     generate,
     updateProposal,

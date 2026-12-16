@@ -1,3 +1,10 @@
+import type {
+  DueWord,
+  HomeMission,
+  UpcomingReviews,
+  WorldProgress
+} from '@/lib/home/home-hand.types';
+
 export type HomeActivity = {
   title: string;
   description: string;
@@ -14,14 +21,9 @@ export type WeeklyActivity = {
 
 export type HomeDashboardData = {
   copy: {
-    greeting: string;
-    greetingSupport: string;
-    greetingSupportWide: (streakDays: number) => string;
     addFromLibrary: string;
     nextSessionDescription: string;
     pendingChip: (count: number) => string;
-    newChip: (count: number) => string;
-    minutesChip: (minutes: number) => string;
     goalRemaining: (remaining: number) => string;
     completedCards: (target: number) => string;
     weekdayInitial: (day: string) => string;
@@ -34,26 +36,66 @@ export type HomeDashboardData = {
     ) => string;
     startSession: string;
     weekHeading: string;
-    statisticsLink: string;
     progressLabel: (completed: number, target: number) => string;
     completedToday: (target: number) => string;
     weeklyChartLabel: string;
     weeklyChartCaption: string;
-    streakMetricLabel: string;
-    seenMetricLabel: string;
-    masteredMetricLabel: string;
-    statisticsLabels: {
-      streakDays: string;
-      wordsSeen: string;
-      masteredWords: string;
-      weeklyMinutes: string;
-    };
-    statisticsSectionLabel: string;
-    statisticsUnits: {
-      streakDays: string;
-      weeklyMinutes: string;
-    };
     todayActivityHeading: string;
+    heroKicker: (world: string) => string;
+    legend: {
+      label: string;
+      fragile: string;
+      learning: string;
+      firm: string;
+      mastered: string;
+    };
+    goalTotal: (target: number) => string;
+    mission: {
+      heading: string;
+      imageAlt: (world: string) => string;
+      description: (count: number) => string;
+      cta: (term: string) => string;
+      completeCta: string;
+      bubble: (done: number, total: number, next: string | null) => string;
+      noma: string;
+    };
+    journeyHeading: string;
+    progressHeading: string;
+    masteredCaption: string;
+    seenCaption: (seen: number) => string;
+    accuracyCaption: string;
+    accuracyPeriod: string;
+    progressNote: string;
+    upcoming: {
+      heading: string;
+      link: string;
+      today: string;
+      todayHint: string;
+      week: string;
+      weekHint: string;
+      safe: string;
+      safeHint: string;
+    };
+    heroTitleLead: (count: number) => string;
+    heroTitleAccent: string;
+    heroTitleTail: string;
+    heroBubble: string;
+    heroMascotAlt: string;
+    handHeading: string;
+    handHint: string;
+    handViewAll: (count: number) => string;
+    handEmpty: string;
+    dueNewLabel: string;
+    dueForgettingLabel: string;
+    dueTodayLabel: string;
+    dueSampleLabel: string;
+    memoryLabel: (level: number) => string;
+    goalCount: (completed: number, target: number) => string;
+    goalDone: string;
+    startRound: string;
+    worldsHeading: string;
+    worldActive: string;
+    worldNew: string;
   };
   nextSession: {
     title: string;
@@ -73,6 +115,11 @@ export type HomeDashboardData = {
     wordsSeen: number | null;
     masteredWords: number;
     weeklyMinutes: number;
+    accuracy: number | null;
   };
+  dueHand: DueWord[];
+  mission: HomeMission | null;
+  upcoming: UpcomingReviews;
+  worlds: WorldProgress[];
   activities: HomeActivity[];
 };

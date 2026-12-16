@@ -7,6 +7,18 @@ export type SyncEntityType =
   | 'writing-draft'
   | 'settings';
 export type SyncOperationKind = 'upsert' | 'delete';
+
+/** The entities Cards sync covers, listed parents first. */
+export const CARDS_ENTITY_TYPES: readonly SyncEntityType[] = [
+  'card-group',
+  'card',
+  'card-schedule',
+  'card-review'
+];
+
+export function isCardsEntityType(entityType: SyncEntityType): boolean {
+  return CARDS_ENTITY_TYPES.includes(entityType);
+}
 export type JsonValue =
   | string
   | number

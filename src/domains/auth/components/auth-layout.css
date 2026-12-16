@@ -1,0 +1,93 @@
+@reference 'tailwindcss';
+
+.auth-layout {
+  @apply flex min-h-dvh w-full flex-col bg-(--ground) text-(--ink);
+}
+
+.auth-layout__column {
+  @apply flex flex-1 justify-center px-[22px] pt-5 pb-4;
+}
+
+.auth-panel {
+  @apply flex w-full max-w-[440px] min-w-0 flex-col gap-4;
+}
+
+/* One staggered entrance for the whole column. */
+.auth-panel > * {
+  animation: auth-rise 0.7s var(--ease-out) backwards;
+}
+
+.auth-panel > :nth-child(3) {
+  animation-delay: 0.1s;
+}
+
+.auth-panel > :nth-child(n + 4) {
+  animation-delay: 0.2s;
+}
+
+.auth-brand {
+  @apply m-0 hidden items-center gap-2 text-[24px] font-extrabold tracking-[-0.5px];
+}
+
+.auth-panel__header {
+  @apply flex flex-col gap-1.5;
+}
+
+.auth-panel__title {
+  @apply m-0 text-[30px] leading-[1.05] font-extrabold tracking-[-0.9px] wrap-anywhere;
+}
+
+.auth-panel__subtitle {
+  @apply m-0 text-[14.5px] leading-normal wrap-anywhere text-(--ink-soft);
+}
+
+.auth-panel__offline {
+  @apply mt-auto mb-0 flex items-center justify-center gap-2 text-center text-[12.5px] text-(--ink-soft);
+}
+
+.auth-panel__offline > svg {
+  @apply shrink-0;
+}
+
+@media (min-width: 900px) {
+  .auth-layout {
+    @apply flex-row;
+  }
+
+  .auth-layout__column {
+    @apply min-w-[420px] flex-[1_1_44%] items-center px-10 py-6;
+  }
+
+  .auth-panel {
+    @apply gap-[18px];
+  }
+
+  .auth-brand {
+    @apply flex;
+  }
+
+  .auth-panel__title {
+    @apply text-[38px] tracking-[-1.2px];
+  }
+
+  .auth-panel__subtitle {
+    @apply text-[16px];
+  }
+
+  .auth-panel__offline {
+    @apply mt-0 text-[13px];
+  }
+}
+
+@keyframes auth-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-panel > * {
+    animation: none;
+  }
+}

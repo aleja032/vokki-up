@@ -1,0 +1,330 @@
+@reference 'tailwindcss';
+
+/*
+ * Vocabulary card (proposal D, Mi mazo): a neutral tile. The subgrid rows (top,
+ * term, meaning, IPA, footer; Mundos entries add the example row) keep tiles of
+ * one grid row aligned. The only color on the card is the due colour (left
+ * edge, memory bar and dot), which follows the memory strength.
+ */
+
+.deck-card {
+  @apply relative row-span-6 grid min-h-42 min-w-0 grid-rows-subgrid items-start gap-1.25 rounded-3xl border border-l-5 border-solid border-(--line) bg-(--surface-muted) px-3.5 pt-4 pb-3.5 text-(--ink);
+  border-left-color: var(--due-now);
+  animation: enter-rise var(--enter-duration) var(--ease-out)
+    var(--enter-delay, 0ms) backwards;
+  transition:
+    translate 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-card {
+    animation: none;
+  }
+}
+
+.deck-card:nth-child(2) {
+  --enter-delay: 30ms;
+}
+
+.deck-card:nth-child(3) {
+  --enter-delay: 60ms;
+}
+
+.deck-card:nth-child(4) {
+  --enter-delay: 90ms;
+}
+
+.deck-card:nth-child(n + 5) {
+  --enter-delay: 120ms;
+}
+
+.deck-card__top {
+  grid-row: 1;
+}
+
+/* Phones keep only the category chip; the state pill joins from 761px. */
+.deck-card__top .tile-eyebrow__state {
+  @apply hidden;
+}
+
+/* The body dissolves so term, meaning, IPA and example each take their own
+   shared subgrid row (top 1, term 2, meaning 3, IPA 4, example 5, footer 6). */
+.deck-card__body {
+  @apply contents;
+}
+
+.deck-card__term {
+  @apply m-0 mt-1 line-clamp-2 text-[18px] leading-[1.1] font-extrabold tracking-[-0.5px] wrap-anywhere;
+  grid-row: 2;
+}
+
+.deck-card__meaning {
+  @apply m-0 line-clamp-3 text-[13px] leading-snug font-bold wrap-anywhere text-(--ink);
+  grid-row: 3;
+}
+
+.deck-card__ipa {
+  @apply line-clamp-2 block font-[family-name:var(--deck-font-ipa)] text-[12px] wrap-anywhere text-(--ink-soft);
+  grid-row: 4;
+}
+
+.deck-card__example {
+  @apply m-0 hidden self-stretch rounded-(--radius-14) bg-(--ground) px-3.5 py-2.5 text-[13px] leading-normal wrap-anywhere text-(--ink-soft) italic;
+  grid-row: 5;
+}
+
+.deck-card__example .es-toggle__sentence {
+  font-size: 13px;
+}
+
+/* The eye toggle sits at the right of the example, centered on its text, with
+   no background (hover only tints the icon). */
+.deck-card__example .es-toggle__row {
+  @apply items-center gap-1;
+}
+
+.deck-card__example .es-toggle__button {
+  @apply bg-transparent;
+  margin: 0 -8px 0 0;
+}
+
+@media (hover: hover) {
+  .deck-card__example .es-toggle__button:hover {
+    @apply bg-transparent;
+  }
+}
+
+.deck-card__example-text {
+  @apply m-0 line-clamp-2;
+}
+
+.deck-card__footer {
+  @apply mt-auto flex min-w-0 flex-col items-stretch gap-1.5 pt-2;
+  grid-row: 6;
+}
+
+/* Mi mazo tile: five rows, the memory row is the footer; the category reads as
+   the pixel label of the proposal instead of a chip. */
+.deck-card--deck {
+  @apply row-span-5;
+}
+
+.deck-card--deck .deck-card__footer {
+  grid-row: 5;
+}
+
+.deck-card--deck .tile-eyebrow__chip {
+  @apply h-auto bg-transparent p-0 text-(--ink-soft);
+}
+
+.deck-card--deck .tile-eyebrow__icon {
+  @apply hidden;
+}
+
+.deck-card--deck .tile-eyebrow__label {
+  @apply font-[family-name:var(--font-pixel)] text-[10.5px] tracking-[1px] uppercase;
+}
+
+.deck-card__memory-row {
+  @apply flex flex-row flex-wrap items-center justify-between gap-x-1.5 gap-y-1;
+}
+
+.deck-card__memory {
+  @apply h-[9px] w-[52px] flex-none gap-[3px];
+}
+
+.deck-card__memory .progress-bar__segment {
+  @apply rounded-[3px];
+}
+
+.deck-card__due {
+  @apply flex min-w-0 flex-none items-center gap-1.5;
+}
+
+.deck-card__due .pixel-label {
+  @apply text-[10.5px] tracking-[1px] whitespace-nowrap text-(--ink-soft);
+}
+
+.deck-card__dot {
+  @apply size-2 shrink-0 rounded-full bg-(--brand);
+}
+
+/* The left edge repeats the due colour, as the memory colour does in the
+   artboard (due tokens only: violet, ink and mint). */
+.deck-card:has(.deck-card__dot[data-tone='amber']) {
+  border-left-color: var(--due-soon);
+}
+
+.deck-card:has(.deck-card__dot[data-tone='mint']) {
+  border-left-color: var(--due-safe);
+}
+
+.deck-card[data-tone='coral'] .deck-card__memory,
+.deck-card[data-tone='brand'] .deck-card__memory {
+  --bar-fill: var(--due-now);
+}
+
+.deck-card[data-tone='amber'] .deck-card__memory {
+  --bar-fill: var(--due-soon);
+}
+
+.deck-card[data-tone='mint'] .deck-card__memory {
+  --bar-fill: var(--due-safe);
+}
+
+.deck-card__dot[data-tone='coral'] {
+  background-color: var(--due-now);
+}
+
+.deck-card__dot[data-tone='amber'] {
+  background-color: var(--due-soon);
+}
+
+.deck-card__dot[data-tone='mint'] {
+  background-color: var(--due-safe);
+}
+
+/* Manage mode: the whole card is one checkbox. */
+
+.deck-card__select {
+  @apply absolute inset-0 z-10 m-0 cursor-pointer rounded-[inherit] border-0 bg-transparent p-0;
+}
+
+.deck-card__select:focus-visible {
+  @apply outline-3 outline-offset-3 outline-(--focus-ring) outline-solid;
+}
+
+.deck-card__check {
+  @apply pointer-events-none absolute -top-2 -right-2 z-10 flex size-6 items-center justify-center rounded-full border-2 border-solid border-(--line) bg-(--surface) text-transparent;
+  transition: var(--hover-transition);
+}
+
+.deck-card[data-selected='true'] {
+  @apply border-t-(--brand) border-r-(--brand) border-b-(--brand) bg-(--surface-muted);
+  box-shadow: 0 0 0 1px var(--brand);
+}
+
+.deck-card[data-selected='true'] .deck-card__check {
+  @apply border-(--brand) bg-(--brand) text-(--on-indigo);
+}
+
+@media (min-width: 761px) {
+  .deck-card {
+    @apply px-4 pt-4.5 pb-4;
+  }
+
+  .deck-card[data-selected='true'] {
+    border-left-color: var(--brand);
+  }
+
+  .deck-card__top .tile-eyebrow__state {
+    @apply inline-flex;
+  }
+
+  .deck-card__term {
+    @apply text-[22px];
+  }
+
+  .deck-card__meaning {
+    @apply text-[14px];
+  }
+
+  .deck-card__example {
+    @apply block;
+  }
+
+  .deck-card__memory {
+    @apply w-[67px];
+  }
+}
+
+@media (hover: hover) {
+  .deck-card:hover {
+    translate: 0 var(--hover-lift);
+    border-top-color: var(--hover-accent);
+    border-right-color: var(--hover-accent);
+    border-bottom-color: var(--hover-accent);
+    box-shadow: 0 14px 30px var(--hover-accent-glow);
+  }
+}
+
+/* Edit: an invisible button stretched over the tile. Interactive parts of the
+   tile (the Spanish example toggle) sit above it; manage mode hides it. */
+.deck-card__edit {
+  @apply absolute inset-0 z-0 m-0 cursor-pointer rounded-[inherit] border-0 bg-transparent p-0;
+}
+
+.deck-card__edit:focus-visible {
+  @apply outline-3 outline-offset-3 outline-(--focus-ring) outline-solid;
+}
+
+.deck-card__example .es-toggle__button {
+  @apply relative z-1;
+}
+
+/* The chevron only tells phone rows they open the editor. */
+.deck-card__chevron {
+  @apply hidden;
+}
+
+/*
+ * Phones: the tile becomes a row of ~72px in a single column. The top line
+ * holds the term (bold) and the part of speech (tiny pixel label); the meaning
+ * sits below; the memory bar with the due label and a chevron close the row on
+ * the right. The IPA stays out (the editor shows it). Manage mode puts a
+ * checkbox circle on the left. Placed last so it overrides the tile subgrid.
+ */
+@media (max-width: 760px) {
+  .deck-card.deck-card--deck {
+    @apply min-h-18 grid-cols-[minmax(0,max-content)_auto_minmax(0,1fr)_auto_auto] grid-rows-[auto_auto] items-center gap-x-2 gap-y-0.5 rounded-(--radius-22) py-2.5 pr-3 pl-3.5;
+    grid-row: auto;
+  }
+
+  .deck-card--deck .deck-card__top {
+    @apply col-start-2 row-start-1 min-w-0 self-center;
+    grid-row: 1;
+  }
+
+  .deck-card--deck .deck-card__term {
+    @apply col-start-1 mt-0 line-clamp-1 text-[17px] leading-tight;
+    grid-row: 1;
+  }
+
+  .deck-card--deck .deck-card__meaning {
+    @apply col-span-3 col-start-1 line-clamp-2 text-[13.5px] font-semibold text-(--ink-soft);
+    grid-row: 2;
+  }
+
+  .deck-card--deck .deck-card__ipa {
+    @apply hidden;
+  }
+
+  .deck-card--deck .deck-card__footer {
+    @apply col-start-4 mt-0 items-end justify-center pt-0;
+    grid-row: 1 / span 2;
+  }
+
+  .deck-card--deck .deck-card__memory-row {
+    @apply flex-col items-end gap-1.5;
+  }
+
+  .deck-card--deck .deck-card__chevron {
+    @apply col-start-5 block text-(--ink-faint);
+    grid-row: 1 / span 2;
+  }
+
+  /* Manage mode: the circle moves to the left and the chevron goes away. */
+  .deck-card--deck[data-managing='true'] {
+    @apply pl-12;
+  }
+
+  .deck-card--deck[data-managing='true'] .deck-card__chevron {
+    @apply hidden;
+  }
+
+  .deck-card--deck .deck-card__check {
+    @apply top-1/2 right-auto left-3 -translate-y-1/2;
+  }
+}

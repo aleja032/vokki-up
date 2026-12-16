@@ -1,6 +1,8 @@
 'use client';
 import { useRef, useState, type ChangeEvent } from 'react';
 import Link from 'next/link';
+import { actionPillClass } from '@/components/ui/action-pill';
+import { cn } from '@/lib/utils';
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,7 +13,12 @@ import {
   Info,
   Upload
 } from 'lucide-react';
-import { CSV_SCHEMA, SAMPLE_CSV_ROWS, SAMPLE_CSV_VALIDATION } from '../data';
+import {
+  CSV_SCHEMA,
+  getSampleGroupLabel,
+  SAMPLE_CSV_ROWS,
+  SAMPLE_CSV_VALIDATION
+} from '../data';
 import { importExportMessages as messages } from '../messages';
 import type { CsvCardRow, CsvValidation } from '../types';
 const REQUIRED_COLUMNS = ['word', 'meaning'];
@@ -105,7 +112,14 @@ function parseCsv(content: string): ParsedCsv {
 function escapeCsv(value: string): string {
   return `"${value.replace(/"/g, '""')}"`;
 }
-export function ImportExportWorkspace() {
+type ImportExportWorkspaceProps = {
+  /** Screen the user came from; decides the back link and the intro line. */
+  origin?: 'cards' | 'settings';
+};
+
+export function ImportExportWorkspace({
+  origin = 'settings'
+}: ImportExportWorkspaceProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [rows, setRows] = useState(SAMPLE_CSV_ROWS);
   const [validation, setValidation] = useState(SAMPLE_CSV_VALIDATION);
@@ -113,6 +127,10 @@ export function ImportExportWorkspace() {
   const [fileName, setFileName] = useState<string>(messages.sampleFileName);
   const [status, setStatus] = useState('');
   const [isExportReady, setIsExportReady] = useState(false);
+  function groupLabel(group: string) {
+    if (!group) return messages.import.noGroup;
+    return isSample ? getSampleGroupLabel(group) : group;
+  }
   async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -179,8 +197,12 @@ export function ImportExportWorkspace() {
   return (
     <div className="portability-workspace">
       <div className="portability-top">
-        <Link className="cards-back" href="/settings">
-          <ArrowLeft size={18} /> {messages.back}
+        <Link
+          className="cards-back"
+          href={origin === 'cards' ? '/cards' : '/settings'}
+        >
+          <ArrowLeft size={18} />{' '}
+          {origin === 'cards' ? messages.backToDeck : messages.back}
         </Link>
         <span className="eyebrow">{messages.topEyebrow}</span>
       </div>
@@ -188,7 +210,9 @@ export function ImportExportWorkspace() {
         <div>
           <span className="eyebrow">{messages.eyebrow}</span>
           <h1>{messages.title}</h1>
-          <p>{messages.subtitle}</p>
+          <p>
+            {origin === 'cards' ? messages.fromDeckSubtitle : messages.subtitle}
+          </p>
         </div>
         <span className="portability-heading__icon">
           <FileDown size={21} />
@@ -265,7 +289,7 @@ export function ImportExportWorkspace() {
             onChange={handleFileChange}
           />
           <button
-            className="csv-file-button"
+            className={actionPillClass('secondary')}
             type="button"
             onClick={() => inputRef.current?.click()}
           >
@@ -322,8 +346,8 @@ export function ImportExportWorkspace() {
                   >
                     <strong title={row.word}>{row.word}</strong>
                     <span title={row.meaning}>{row.meaning}</span>
-                    <em title={row.group || messages.import.noGroup}>
-                      {row.group || messages.import.noGroup}
+                    <em title={groupLabel(row.group)}>
+                      {groupLabel(row.group)}
                     </em>
                   </div>
                 ))}
@@ -331,7 +355,7 @@ export function ImportExportWorkspace() {
             </div>
           )}
           <button
-            className="primary-action portability-primary"
+            className={cn(actionPillClass('primary'), 'portability-primary')}
             type="button"
             onClick={handleImport}
             disabled={
@@ -348,7 +372,10 @@ export function ImportExportWorkspace() {
           {status && (
             <p className="portability-status" aria-live="polite">
               <Check size={15} />
-              {status}
+              {status}{' '}
+              <Link className="portability-status__link" href="/cards">
+                {messages.import.viewDeck}
+              </Link>
             </p>
           )}
         </section>
@@ -372,7 +399,7 @@ export function ImportExportWorkspace() {
             <p>{messages.export.summary(rows.length, CSV_SCHEMA.length)}</p>
           </div>
           <button
-            className="secondary-action portability-export"
+            className={cn(actionPillClass('secondary'), 'portability-export')}
             type="button"
             onClick={handleExport}
           >

@@ -28,6 +28,17 @@ export const localGuestSession: AuthSessionBoundary = {
       message: 'Account sync is not configured; continue in guest mode.'
     };
   },
+  async updateDisplayName(): Promise<{
+    ok: false;
+    code: 'not_configured';
+    message: string;
+  }> {
+    return {
+      ok: false,
+      code: 'not_configured',
+      message: 'Account sync is not configured; continue in guest mode.'
+    };
+  },
   async signOut(): Promise<{
     ok: true;
     session: AuthSession;

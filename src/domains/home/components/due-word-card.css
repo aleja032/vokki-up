@@ -1,0 +1,107 @@
+@reference 'tailwindcss';
+
+/* Hand card of the artboard: surface-muted card, 5px memory-coloured left
+   edge, term, meaning, IPA and the five-square memory bar. Phone first. */
+.due-card {
+  --due-accent: var(--memory-firm);
+  @apply relative box-border flex h-44 w-32.5 flex-none flex-col gap-1.25 rounded-3xl border border-l-5 border-solid border-(--line) bg-(--surface-muted) px-3.5 pt-4 pb-3.5 text-(--ink);
+  border-left-color: var(--due-accent);
+  box-shadow: -6px 4px 14px var(--shadow-card);
+  transition:
+    translate 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
+}
+
+.due-card[data-tone='coral'] {
+  --due-accent: var(--memory-fragile);
+}
+
+.due-card[data-tone='amber'] {
+  --due-accent: var(--memory-learning);
+}
+
+.due-card[data-tone='mint'] {
+  --due-accent: var(--memory-mastered);
+}
+
+.due-card__tag {
+  @apply block max-w-full truncate text-[9px] whitespace-nowrap text-(--ink-soft);
+}
+
+.due-card__term {
+  @apply mt-1 max-w-full text-[18px] leading-[1.1] font-extrabold tracking-[-0.5px] wrap-anywhere;
+}
+
+.due-card__meaning {
+  @apply text-[13px] font-bold wrap-anywhere text-(--ink);
+}
+
+.due-card__ipa {
+  @apply text-[12px] wrap-anywhere text-(--ink-soft);
+}
+
+.due-card__footer {
+  @apply mt-auto flex items-center justify-between gap-1.5 pt-2;
+}
+
+.due-card__memory {
+  @apply h-auto w-auto gap-0.75;
+}
+
+.due-card__memory .progress-bar__segment {
+  @apply h-2.25 w-2 flex-none rounded-[3px] bg-(--track);
+}
+
+.due-card__memory .progress-bar__segment[data-filled='true'] {
+  background: var(--due-accent);
+}
+
+.due-card__due {
+  @apply flex flex-none items-center gap-1.5;
+}
+
+.due-card__dot {
+  @apply size-2 rounded-full;
+  background: var(--brand);
+}
+
+.due-card[data-tone='coral'] .due-card__dot {
+  background: var(--memory-fragile);
+}
+
+.due-card__due-label {
+  @apply text-[9px] whitespace-nowrap text-(--ink-soft);
+}
+
+@media (hover: hover) {
+  .due-card:hover {
+    translate: 0 var(--hover-lift);
+    border-color: var(--hover-accent);
+    border-left-color: var(--due-accent);
+    box-shadow: 0 14px 30px var(--hover-accent-glow);
+  }
+}
+
+@media (min-width: 768px) {
+  .due-card {
+    @apply h-58 w-47.5 gap-1.25 px-4 pt-4.5 pb-4;
+  }
+
+  .due-card__tag,
+  .due-card__due-label {
+    @apply text-[10.5px];
+  }
+
+  .due-card__term {
+    @apply text-[24px];
+  }
+
+  .due-card__meaning {
+    @apply text-[14px];
+  }
+
+  .due-card__memory .progress-bar__segment {
+    @apply w-2.75;
+  }
+}

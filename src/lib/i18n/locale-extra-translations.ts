@@ -2,6 +2,67 @@
 // Merged over the base map in `locale.ts`; keep each key identical to the
 // Spanish source string used in the domain messages.
 export const extraTranslations: Record<string, string> = {
+  // Auth screens
+  '¡Tus palabras te esperan!': 'Your words are waiting for you!',
+  'VOCABULARIO · A TU RITMO': 'VOCABULARY · AT YOUR PACE',
+  'Explora, colecciona y': 'Explore, collect and',
+  defiende: 'defend',
+  'cada palabra.': 'every word.',
+  'Cinco minutos al día mantienen tu racha.':
+    'Five minutes a day keep your streak going.',
+  'Funciona sin conexión, con o sin cuenta.':
+    'Works offline, with or without an account.',
+  '¿No tienes cuenta?': 'No account yet?',
+  'Crear cuenta': 'Create account',
+  'Crea tu cuenta': 'Create your account',
+  'Confirmar contraseña': 'Confirm password',
+  'Repite tu contraseña': 'Repeat your password',
+  'Mínimo 8 caracteres.': 'At least 8 characters.',
+  'Creando tu cuenta…': 'Creating your account…',
+  '¿Ya tienes cuenta?': 'Already have an account?',
+  'Revisa tu correo': 'Check your email',
+  'Falta un paso para activar tu cuenta.':
+    'One step left to activate your account.',
+  'Si este correo puede registrarse, le enviamos un enlace de confirmación:':
+    'If this email can be registered, we sent a confirmation link to:',
+  'Volver a iniciar sesión': 'Back to sign in',
+  'El correo o la contraseña no son correctos.':
+    'The email or password is incorrect.',
+  'Confirma tu correo antes de iniciar sesión. Revisa tu bandeja de entrada.':
+    'Confirm your email before signing in. Check your inbox.',
+  'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.':
+    'Too many attempts. Wait a few minutes and try again.',
+  'Esa contraseña es muy débil. Usa una más larga y difícil de adivinar.':
+    'That password is too weak. Use a longer one that is harder to guess.',
+  'Las cuentas no están disponibles aquí. Puedes continuar sin cuenta.':
+    'Accounts are not available here. You can continue without an account.',
+  'No pudimos conectar. Revisa tu conexión e inténtalo de nuevo.':
+    'We could not connect. Check your connection and try again.',
+  'No pudimos crear tu cuenta. Inténtalo de nuevo.':
+    'We could not create your account. Try again.',
+  'Confirma tu contraseña.': 'Confirm your password.',
+  'Las contraseñas no coinciden.': 'The passwords do not match.',
+
+  // Card editor tag placeholder
+  'trabajo, viajes, entrevistas': 'work, travel, interviews',
+
+  // Settings provider panel
+  Proveedor: 'Provider',
+  Modelo: 'Model',
+  'Modelos GPT': 'GPT models',
+
+  // Review round ratings
+  'Otra vez': 'Again',
+  'otra vez': 'again',
+  '¿Qué tan fácil lo recordaste?': 'How easy was it to remember?',
+
+  // Notes: label stored when a note is saved
+  Ahora: 'Just now',
+
+  // Group name suggestions
+  'Vida diaria': 'Daily life',
+  Laboral: 'Work',
+
   // Parts of speech (stored as Spanish data values, shown translated)
   Sustantivo: 'Noun',
   Verbo: 'Verb',
@@ -283,6 +344,7 @@ export const extraTranslations: Record<string, string> = {
   'Quitar selección': 'Clear selection',
   'Seleccionar todas': 'Select all',
   Gestionar: 'Manage',
+  'Ver menos': 'Show less',
   'Agregar palabras': 'Add words',
   'Toca las palabras que quieras agregar': 'Tap the words you want to add',
   'Se eliminarán las tarjetas seleccionadas y se borrará su progreso de repaso.':
@@ -336,11 +398,171 @@ export const extraTranslations: Record<string, string> = {
   // Home
   días: 'days',
   'Todo al día': 'All caught up',
-  'Empezar ahora': 'Start now'
+  'Empezar ahora': 'Start now',
+  'palabras por': 'words to',
+  'palabra por': 'word to',
+  rescatar: 'rescue',
+  'Tu mano de hoy ya está lista.': 'Your hand for today is ready.',
+  'Noma, tu compañera de repaso': 'Noma, your review companion',
+  'Por repasar · tu mano de hoy': 'To review · your hand for today',
+  'Mientras más baja la barra de memoria, más urgente.':
+    'The lower the memory bar, the more urgent.',
+  'Tu mano de hoy está vacía.': 'Your hand for today is empty.',
+  'Responde tus cartas antes de que se olviden y abre el cofre de la meta.':
+    'Answer your cards before they fade and open the goal chest.',
+  Dominio: 'Mastery',
+  Frágil: 'Fragile',
+  Firme: 'Firm',
+  'Misión de hoy': 'Today’s mission',
+  'Tu recorrido de palabras': 'Your word journey',
+  'Tu progreso de vocabulario': 'Your vocabulary progress',
+  'palabras dominadas': 'mastered words',
+  'de aciertos': 'correct',
+  'esta semana': 'this week',
+  'Cada palabra dominada hace crecer a Noma y el mundo se ve más nítido.':
+    'Every mastered word makes Noma grow and the world look sharper.',
+  'Noma detectó 1 palabra clave de este mundo. Recuérdala para que este lugar se vea más nítido.':
+    'Noma spotted 1 key word in this world. Remember it to make this place look sharper.',
+  'Seguir repasando': 'Keep reviewing',
+  'Noma celebrando': 'Noma celebrating',
+  'Próximos repasos': 'Upcoming reviews',
+  'Para repasar ya': 'Due now',
+  'De mañana a 7 días': 'From tomorrow to 7 days',
+  '8 días o más': '8 days or more',
+  'Nuevo mundo': 'New world',
+  'Se olvida hoy': 'Fading today',
+  'Repasa hoy': 'Review today',
+  '¡Meta cumplida! Abriste el cofre.': 'Goal reached! You opened the chest.',
+  'Aciertos esta semana': 'Accuracy this week',
+  'Empezar ronda': 'Start round',
+  Ronda: 'Round',
+  Mundos: 'Worlds',
+  'En curso': 'In progress',
+  'Sin empezar': 'Not started',
+
+  // Worlds (word library catalog by theme, proposal D)
+  'Tu biblioteca': 'Your library',
+  Niveles: 'Levels',
+  'Ver toda la biblioteca': 'View the whole library',
+  'Elige un mundo para aprender por tema, o explora todas las palabras.':
+    'Pick a world to learn by topic, or explore every word.',
+  'Vista de la biblioteca': 'Library view',
+  'Por mundos': 'By world',
+  'Toda la biblioteca': 'Whole library',
+  'Las mismas palabras de los mundos, en una sola lista con búsqueda.':
+    'The same words as the worlds, in one searchable list.',
+  'en todos los mundos': 'across all worlds',
+  'Sin agregar': 'Not added',
+  Seleccionada: 'Selected',
+  'Rutina, casa, compras y calle': 'Routine, home, shopping and the street',
+  'Oficina, reuniones y correos': 'Office, meetings and emails',
+  'Aeropuertos, hoteles y restaurantes': 'Airports, hotels and restaurants',
+  'Expresiones para cualquier momento': 'Expressions for any moment',
+
+  // Mi mazo (cards overview, proposal D)
+  'Mi mazo': 'My deck',
+  'Opciones para agregar tarjetas': 'Options to add cards',
+  'Crear tarjeta': 'Create card',
+  'Filtrar por próximo repaso': 'Filter by next review',
+  Hoy: 'Today',
+  'Esta semana': 'This week',
+  Seguras: 'Safe',
+  Tipo: 'Type',
+  Carpetas: 'Folders',
+  'Carpetas de tarjetas': 'Card folders',
+  'Tus grupos para ordenar las tarjetas. Las palabras nuevas salen de los Mundos, por tema.':
+    'Your groups to organize cards. New words come from Worlds, by theme.',
+  'Explorar Mundos': 'Explore Worlds',
+  'Nueva carpeta': 'New folder',
+  'Buscar carpeta': 'Search folder',
+  'No hay carpetas con ese nombre.': 'No folders with that name.',
+  'Opciones de carpeta': 'Folder options',
+  'Acciones de la carpeta': 'Folder actions',
+  'Eliminar carpeta': 'Delete folder',
+  'Elimina sus tarjetas para poder borrar esta carpeta.':
+    'Delete its cards to be able to delete this folder.',
+
+  // Review round and results (proposal D)
+  'Palabra nueva': 'New word',
+  'Memoria baja': 'Low memory',
+  'Memoria media': 'Medium memory',
+  'Memoria alta': 'High memory',
+  'Ronda completada': 'Round complete',
+  Aciertos: 'Correct',
+  'Mejor combo': 'Best combo',
+  Racha: 'Streak',
+  'Subieron de memoria': 'Memory went up',
+  'Todas las carpetas': 'All folders',
+  'Volver a todas las carpetas': 'Back to all folders',
+  'Agregar tarjeta a esta carpeta': 'Add a card to this folder',
+  'Esta carpeta recibe las tarjetas de las eliminadas: su nombre no cambia.':
+    'This folder receives the cards of deleted folders: its name does not change.',
+  'Editar carpeta': 'Edit folder',
+  'Nombre de la carpeta': 'Folder name',
+  'Color de la carpeta': 'Folder color',
+  Lavanda: 'Lavender',
+  Azul: 'Blue',
+  'Ubicación en Mi mazo': 'Location in My deck',
+  'Ubicación en Mundos': 'Location in Worlds',
+  'Toca una tarjeta para editarla.': 'Tap a card to edit it.',
+  'Desde la biblioteca': 'From the library',
+  Semana: 'Week',
+  'Repaso de hoy': "Today's review",
+  'Vuelve mañana o agrega tarjetas': 'Come back tomorrow or add cards',
+  '1 tarjeta lista': '1 card ready',
+  'Ver más': 'Show more',
+  'Importar archivo': 'Import file',
+  'Ver Mi mazo': 'View My deck',
+  'Ver en Mi mazo': 'View in My deck',
+  Carpeta: 'Folder',
+  Mundo: 'World',
+  'Editar tarjeta': 'Edit card',
+  'Ronda de:': 'Round of:',
+  'Tamaño de la ronda': 'Round size',
+  'Te queda 1 por repasar hoy': 'You have 1 left to review today',
+  'Estudiar por adelantado': 'Study ahead',
+  'Adelanta las próximas tarjetas. Cuentan para tu calendario.':
+    'Get ahead on upcoming cards. They count toward your schedule.',
+  'Estás adelantando tarjetas que aún no tocan.':
+    'You are studying cards that are not due yet.',
+  'Sube un archivo CSV para sumar tarjetas a tu mazo. Al terminar, vuelve a Mi mazo.':
+    'Upload a CSV file to add cards to your deck. When you are done, go back to My deck.'
 };
 
 // Interpolated messages: [Spanish pattern, English replacement].
 export const extraDynamicTranslations: ReadonlyArray<[RegExp, string]> = [
+  [/^(\d+) tarjetas? · (\d+) carpetas?$/, '$1 cards · $2 folders'],
+  [/^Repasar (\d+)$/, 'Review $1'],
+  [/^Repasar 1 tarjeta$/, 'Review 1 card'],
+  [/^Repasar 1 tarjeta · (.+)$/, 'Review 1 card · $1'],
+  [/^Repasar (\d+) tarjetas · (.+)$/, 'Review $1 cards · $2'],
+  [/^Repasar (\d+) más$/, 'Review $1 more'],
+  [/^Te quedan (\d+) por repasar hoy$/, 'You have $1 left to review today'],
+  [/^Editar (.+)$/, 'Edit $1'],
+  [/^Repasar (\d+) para hoy$/, 'Review $1 for today'],
+  [/^(\d+) para hoy$/, '$1 for today'],
+  [
+    /^(\d+) tarjetas? · (\d+) para hoy · (\d+)% dominadas$/,
+    '$1 cards · $2 due today · $3% mastered'
+  ],
+  [/^Ver las (\d+)$/, 'View all $1'],
+  [/^Ver (\d+) más$/, 'Show $1 more'],
+  [/^(\d+) tarjetas listas$/, '$1 cards ready'],
+  [/^~(\d+) min · disponible sin conexión$/, '~$1 min · available offline'],
+  [/^(\d+) hoy$/, '$1 today'],
+  [/^(\d+) de (\d+) tarjetas?$/, '$1 of $2 cards'],
+  [/^Buscar en (.+)$/, 'Search in $1'],
+  [/^(\d+) mundos$/, '$1 worlds'],
+  [
+    /^Continuar (Día a día|Trabajo|Viajes|Frases útiles|Daily life|Work|Travel|Useful phrases)$/,
+    'Continue $1'
+  ],
+  [/^(\d+) de (\d+) en tu mazo$/, '$1 of $2 in your deck'],
+  [/^(\d+) en tu mazo$/, '$1 in your deck'],
+  [/^Nivel (\d+) de 3$/, 'Level $1 of 3'],
+  [/^Etapa (\d+)$/, 'Stage $1'],
+  [/^Página (\d+)$/, 'Page $1'],
+  [/^Mostrando (\d+)–(\d+) de (\d+) tarjetas?$/, 'Showing $1–$2 of $3 cards'],
   [/^de (\d+) hoy$/, 'of $1 today'],
   [/^(\d+) \/ (\d+) palabras o frases$/, '$1 / $2 words or phrases'],
   [/^Repasar este grupo · (\d+)$/, 'Review this group · $1'],
@@ -424,8 +646,46 @@ export const extraDynamicTranslations: ReadonlyArray<[RegExp, string]> = [
     '$1 valid rows reviewed locally. They are not saved or added to the global deck.'
   ],
   [/^Página (\d+) de (\d+)$/, 'Page $1 of $2'],
+  [/^Editada el (.+)$/, 'Edited on $1'],
   [/^(\d+) KB · lista para analizar$/, '$1 KB · ready to analyze'],
   [/^(\d+) seleccionadas · (\d+) encontradas$/, '$1 selected · $2 found'],
   [/^(\d+) pendientes de revisar$/, '$1 left to review'],
-  [/^(\d+) pendientes · disponible offline$/, '$1 pending · available offline']
+  [/^(\d+) pendientes · disponible offline$/, '$1 pending · available offline'],
+  [/^Ver todas \((\d+)\)$/, 'See all ($1)'],
+  [/^Mundo · (.+)$/, 'World · $1'],
+  [/^Mundo (.+)$/, 'World $1'],
+  [/^\/ (\d+) tarjetas$/, '/ $1 cards'],
+  [
+    /^(\d+) tarjetas más y abres el cofre\.$/,
+    '$1 more cards and you open the chest.'
+  ],
+  [/^de (\d+) vistas$/, 'of $1 seen'],
+  [
+    /^Noma detectó (\d+) palabras clave de este mundo\. Recuérdalas para que este lugar se vea más nítido\.$/,
+    'Noma spotted $1 key words in this world. Remember them to make this place look sharper.'
+  ],
+  [/^Recordar (.+)$/, 'Recall $1'],
+  [
+    /^¡Misión cumplida! Recordaste las (\d+) palabras\.$/,
+    'Mission complete! You recalled all $1 words.'
+  ],
+  [
+    /^Empieza con (.+): cada palabra recordada avanza la misión\.$/,
+    'Start with $1: every word you recall moves the mission forward.'
+  ],
+  [
+    /^¡Genial! Ya recordaste (\d+) de (\d+) palabras\. Con (.+) la misión quedará casi completa\.$/,
+    'Great! You already recalled $1 of $2 words. With $3 the mission will be almost complete.'
+  ],
+  [
+    /^¡Genial! Ya recordaste (\d+) de (\d+) palabras\. Sigue con (.+)\.$/,
+    'Great! You already recalled $1 of $2 words. Keep going with $3.'
+  ],
+  [/^Memoria (\d+) de 5$/, 'Memory $1 of 5'],
+  [/^Racha de (\d+) días$/, '$1-day streak'],
+  [/^(\d+) \/ (\d+) tarjetas$/, '$1 / $2 cards'],
+  [/^(\d+) de (\d+) aciertos?$/, '$1 of $2 correct'],
+  [/^¡Combo x(\d+)! Vas sin fallar\.$/, 'Combo x$1! No misses so far.'],
+  [/^¡Rescataste 1 palabra!$/, 'You rescued 1 word!'],
+  [/^¡Rescataste (\d+) palabras!$/, 'You rescued $1 words!']
 ];

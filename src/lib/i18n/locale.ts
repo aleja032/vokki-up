@@ -35,11 +35,6 @@ const baseTranslations: Record<string, string> = {
   'Continuar sin cuenta': 'Continue without an account',
   'No pudimos iniciar sesión. Inténtalo de nuevo.':
     'We could not sign you in. Try again.',
-  'Revisando sesión…': 'Checking session…',
-  'Sesión iniciada': 'Signed in',
-  'Estás usando Vokki Up con esta cuenta.':
-    'You are using Vokki Up with this account.',
-  'Volver a aprender': 'Back to learning',
   'Cerrar sesión': 'Sign out',
   Notas: 'Notes',
   'Tus apuntes, sin tarjetas': 'Your notes, separate from cards',
@@ -57,6 +52,10 @@ const baseTranslations: Record<string, string> = {
   Crear: 'Create',
   Guardar: 'Save',
   Cancelar: 'Cancel',
+  'Editar nombre': 'Edit name',
+  'Guardando…': 'Saving…',
+  'Escribe un nombre de hasta 60 caracteres.': 'Enter a name of up to 60 characters.',
+  'No se pudo guardar tu nombre. Inténtalo de nuevo.': 'Your name could not be saved. Try again.',
   Renombrar: 'Rename',
   Eliminar: 'Delete',
   Predeterminada: 'Default',
@@ -332,8 +331,21 @@ const baseTranslations: Record<string, string> = {
   'Acepta al menos una': 'Accept at least one',
   'Acerca la cámara hasta que el texto ocupe la pantalla.':
     'Move the camera closer until the text fills the screen.',
-  'Agrega una API key para activar las funciones con IA.':
-    'Add an API key to enable AI features.',
+  'Sin API key solo puedes usar la IA gratis de cada día, si está disponible. Agrega una para usarla sin ese límite.':
+    'Without an API key you can only use the daily free AI, when it is available. Add a key to use it without that limit.',
+  'Se acabó la IA gratis por hoy. Agrega tu propia API key para seguir o vuelve mañana.':
+    'The free AI is used up for today. Add your own API key to keep going or come back tomorrow.',
+  'Agregar mi API key': 'Add my API key',
+  'No pudimos procesar la imagen. Conservamos las palabras que escribiste para que las revises.':
+    'We could not process the image. We kept the words you typed so you can review them.',
+  'La IA gratis no está disponible ahora. Inténtalo más tarde o agrega tu propia API key en Ajustes.':
+    'The free AI is not available right now. Try again later or add your own API key in Settings.',
+  'La IA gratis acepta hasta 1000 caracteres. Acorta el texto o agrega tu propia API key en Ajustes.':
+    'The free AI accepts up to 1000 characters. Shorten the text or add your own API key in Settings.',
+  'Ya usaste las imágenes gratis de hoy. Puedes seguir escribiendo las palabras o agregar tu propia API key en Ajustes.':
+    'You have used the free image captures for today. You can still type your words or add your own API key in Settings.',
+  'La IA gratis encontró más palabras de las que podía incluir en esta solicitud, así que te mostramos solo una parte.':
+    'The free AI found more words than it could include in this request, so we are only showing some of them.',
   Ámbar: 'Amber',
   'Análisis de claridad, vocabulario y gramática':
     'Clarity, vocabulary, and grammar analysis',
@@ -512,6 +524,10 @@ function translateDynamic(value: string): string {
     if (pattern.test(value)) return value.replace(pattern, replacement);
   }
   return value
+    .replace(
+      /^Te quedan? (\d+) de (\d+) palabras gratis hoy\.$/,
+      '$1 of $2 free words left today.'
+    )
     .replace(/^(\d+) por repasar$/, '$1 to review')
     .replace(/^(\d+) nuevas$/, '$1 new')
     .replace(

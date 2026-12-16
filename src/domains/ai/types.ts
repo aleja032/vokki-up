@@ -26,7 +26,19 @@ export type CardCaptureResult = {
   mock?: true;
   candidates: CardCandidate[];
   notice?: string;
+  /** Present only when the capture ran on the free tier. */
+  freeQuota?: {
+    remaining: number;
+    limit: number;
+    /** The provider returned more candidates than the reservation allowed. */
+    truncated?: true;
+  };
 };
+
+export type FreeQuotaStatus =
+  | { status: 'own-key' }
+  | { status: 'unavailable' }
+  | { status: 'free'; remaining: number; limit: number };
 
 export const CAPTURE_PROPOSAL_STATUSES = [
   'pending',
@@ -94,6 +106,10 @@ export type AiErrorCode =
   | 'INVALID_SELECTION'
   | 'AUTH_REQUIRED'
   | 'CAPABILITY_UNAVAILABLE'
+  | 'FREE_QUOTA_EXHAUSTED'
+  | 'FREE_UNAVAILABLE'
+  | 'FREE_TEXT_TOO_LONG'
+  | 'FREE_IMAGE_LIMIT'
   | 'INTERNAL_ERROR';
 
 export type AiErrorResponse = {

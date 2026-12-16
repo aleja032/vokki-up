@@ -1,15 +1,20 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { SyncOperation, SyncTransport } from './types';
-import { drainCardsQueue } from './cards-drain';
+import {
+  applyDrainOutcome,
+  drainCardsQueue,
+  orderForPush
+} from './cards-drain';
 
 function operation(
   entityType: SyncOperation['entityType'],
-  id: string
+  id: string,
+  kind: SyncOperation['operation'] = 'upsert'
 ): SyncOperation {
   return {
     id,
     entityType,
-    operation: 'upsert',
+    operation: kind,
     entityId: `${entityType}-1`,
     payload: { name: 'example' },
     createdAt: '2026-10-23T12:00:00.000Z',
@@ -31,7 +36,7 @@ describe('drainCardsQueue', () => {
     });
 
     expect(push).not.toHaveBeenCalled();
-    expect(result.queue).toEqual(queue);
+    expect(applyDrainOutcome(queue, result.outcome)).toEqual(queue);
     expect(result.status).toBe('guest');
   });
 
@@ -53,13 +58,11 @@ describe('drainCardsQueue', () => {
       isOnline: true,
       now: new Date('2026-10-23T12:00:00.000Z')
     });
+    const remaining = applyDrainOutcome(queue, result.outcome);
 
-    expect(push).toHaveBeenCalledWith(queue.slice(0, 2));
-    expect(result.queue.map(item => item.id)).toEqual([
-      'rejected',
-      'local-note'
-    ]);
-    expect(result.queue[0]).toMatchObject({
+    expect(push).toHaveBeenCalledWith([queue[1], queue[0]]);
+    expect(remaining.map(item => item.id)).toEqual(['rejected', 'local-note']);
+    expect(remaining[0]).toMatchObject({
       attempts: 1,
       lastAttemptAt: '2026-10-23T12:00:00.000Z',
       lastErrorCode: 'schema_unavailable'
@@ -80,12 +83,70 @@ describe('drainCardsQueue', () => {
       isOnline: true,
       now: new Date('2026-10-23T12:00:00.000Z')
     });
+    const remaining = applyDrainOutcome(queue, result.outcome);
 
-    expect(result.queue).toHaveLength(1);
-    expect(result.queue[0]).toMatchObject({
+    expect(remaining).toHaveLength(1);
+    expect(remaining[0]).toMatchObject({
       attempts: 1,
       lastErrorCode: 'network_error'
     });
     expect(result.status).toBe('error');
+  });
+});
+
+describe('applyDrainOutcome', () => {
+  const attemptedAt = '2026-10-23T12:00:00.000Z';
+
+  it('keeps operations enqueued while the push was in flight', () => {
+    const newerEdit = operation('card', 'newer-edit');
+    const added = operation('card-review', 'added');
+
+    expect(
+      applyDrainOutcome([newerEdit, added], {
+        acceptedIds: new Set(['replaced-edit']),
+        failures: new Map(),
+        attemptedAt
+      })
+    ).toEqual([newerEdit, added]);
+  });
+
+  it('does not mark a replacement with the failure of the replaced edit', () => {
+    const newerEdit = operation('card', 'newer-edit');
+
+    expect(
+      applyDrainOutcome([newerEdit], {
+        acceptedIds: new Set(),
+        failures: new Map([['replaced-edit', 'http_503']]),
+        attemptedAt
+      })
+    ).toEqual([newerEdit]);
+  });
+});
+
+describe('orderForPush', () => {
+  it('writes parents first and deletes children first', () => {
+    const queue = [
+      operation('card-group', 'group-delete', 'delete'),
+      operation('card-review', 'review'),
+      operation('card', 'card-delete', 'delete'),
+      operation('card', 'card-move'),
+      operation('card-schedule', 'schedule-delete', 'delete'),
+      operation('card-group', 'others')
+    ];
+
+    expect(orderForPush(queue).map(item => item.id)).toEqual([
+      'others',
+      'card-move',
+      'review',
+      'schedule-delete',
+      'card-delete',
+      'group-delete'
+    ]);
+  });
+
+  it('keeps queue order within the same step', () => {
+    const queue = [operation('card', 'first'), operation('card', 'second')];
+
+    expect(orderForPush(queue)).toEqual(queue);
   });
 });

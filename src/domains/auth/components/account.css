@@ -1,0 +1,53 @@
+@reference 'tailwindcss';
+
+/* Account controls of the app shell: sign out button and guest sign in link. */
+
+.signin-logout {
+  @apply flex h-12 cursor-pointer items-center justify-center gap-2 rounded-(--control-radius) border-[1.5px] border-solid border-(--line) bg-transparent px-4 text-[15px] font-semibold text-(--ink) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--indigo);
+}
+
+.signin-logout[data-variant='full'] {
+  @apply w-full;
+}
+
+.signin-logout[data-variant='compact'] {
+  @apply size-10 shrink-0 rounded-full p-0;
+}
+
+.signin-login-cta {
+  @apply inline-flex h-9 max-w-full min-w-0 items-center justify-center gap-1.5 rounded-full bg-(--indigo) px-3 text-[13px] leading-[normal] font-semibold whitespace-nowrap text-(--on-indigo) focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) focus-visible:outline-solid;
+}
+
+.signin-login-cta svg {
+  @apply shrink-0;
+}
+
+.signin-login-cta__label {
+  @apply min-w-0 truncate;
+}
+
+/* Hover feedback */
+
+.signin-login-cta,
+.signin-logout {
+  transition: var(--hover-transition);
+}
+
+@media (hover: hover) {
+  .signin-login-cta:hover {
+    background-color: var(--indigo-strong);
+    box-shadow: var(--hover-shadow);
+    transform: translateY(var(--lift-1));
+  }
+
+  .signin-logout:not(:disabled):hover {
+    border-color: var(--indigo);
+    background-color: var(--indigo-soft);
+    color: var(--indigo);
+  }
+
+  .signin-login-cta:active {
+    box-shadow: none;
+    transform: none;
+  }
+}

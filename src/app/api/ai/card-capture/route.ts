@@ -1,88 +1,80 @@
+import { readCardCaptureSession } from '@/domains/ai/card-capture-session';
+import {
+  captureWithFreeQuota,
+  freeUnavailableError
+} from '@/domains/ai/free-quota/capture';
+import { getFreeQuotaConfig } from '@/domains/ai/free-quota/config';
+import { createSupabaseFreeQuotaStore } from '@/domains/ai/free-quota/store';
+import { resolveFreeSubject } from '@/domains/ai/free-quota/subject';
 import {
   getCardCaptureProvider,
+  missingCredentialError,
   resolveCardCaptureCredentials
 } from '@/domains/ai/server';
-import { AiBoundaryError, type AiErrorResponse } from '@/domains/ai/types';
 import {
-  validateCardCaptureRequest,
-  validateAiSelection
-} from '@/domains/ai/validation';
-import { decryptCredential } from '@/lib/security/ai-credentials';
-import { isMissingSessionError } from '@/lib/supabase/auth-session.util';
-import {
-  createSupabaseServerClient,
-  SupabaseConfigurationError
-} from '@/lib/supabase/server-client';
+  AiBoundaryError,
+  type AiErrorResponse,
+  type CardCaptureInput,
+  type CardCaptureResult
+} from '@/domains/ai/types';
+import { validateCardCaptureRequest } from '@/domains/ai/validation';
+import { DEFAULT_AI_SELECTION } from '@/lib/ai/catalog';
 
 export async function POST(request: Request): Promise<Response> {
   try {
     const input = validateCardCaptureRequest(await request.json());
-    let authenticated = false;
-    let savedCredential: {
-      selection: ReturnType<typeof validateAiSelection>;
-      apiKey: string;
-    } | null = null;
-    try {
-      const supabase = await createSupabaseServerClient();
-      const { data, error } = await supabase.auth.getUser();
-      if (error && !isMissingSessionError(error))
-        throw new AiBoundaryError(
-          'CAPABILITY_UNAVAILABLE',
-          'Authentication could not be verified. Try again.',
-          503
-        );
-      if (data.user) {
-        authenticated = true;
-        const { data: row, error: credentialError } = await supabase
-          .from('ai_provider_credentials')
-          .select('provider,model,key_ciphertext,key_iv,key_auth_tag')
-          .eq('user_id', data.user.id)
-          .maybeSingle();
-        if (credentialError)
-          throw new AiBoundaryError(
-            'CAPABILITY_UNAVAILABLE',
-            'Saved provider credentials are unavailable.',
-            503
-          );
-        if (row) {
-          const selection = validateAiSelection({
-            provider: row.provider,
-            model: row.model
-          });
-          const apiKey = decryptCredential({
-            ciphertext: row.key_ciphertext,
-            iv: row.key_iv,
-            authTag: row.key_auth_tag
-          });
-          savedCredential = { selection, apiKey };
-        }
-      }
-    } catch (error) {
-      if (error instanceof AiBoundaryError) throw error;
-      if (!(error instanceof SupabaseConfigurationError)) {
-        throw new AiBoundaryError(
-          'CAPABILITY_UNAVAILABLE',
-          'Authentication could not be verified. Try again.',
-          503
-        );
-      }
-    }
+    const session = await readCardCaptureSession();
     const credentials = resolveCardCaptureCredentials({
-      authenticated,
       requestedSelection: input.selection,
       transientApiKey: input.apiKey,
-      savedCredential
+      savedCredential: session.savedCredential
     });
-    const result = await getCardCaptureProvider(
-      credentials.selection,
-      credentials.apiKey
-    ).captureCards(input.input);
+    // An own key is used as is: no quota, and no fallback to the app key.
+    const result = credentials
+      ? await getCardCaptureProvider(
+          credentials.selection,
+          credentials.apiKey
+        ).captureCards(input.input)
+      : await captureOnFreeTier(request, input.input, session.userId);
     return Response.json(result, {
       headers: { 'Cache-Control': 'private, no-store' }
     });
   } catch (error) {
     return toErrorResponse(error);
   }
+}
+
+async function captureOnFreeTier(
+  request: Request,
+  input: CardCaptureInput,
+  userId: string | null
+): Promise<CardCaptureResult> {
+  const config = getFreeQuotaConfig();
+  if (!config) throw missingCredentialError(userId !== null);
+  if (request.headers.get('sec-fetch-site') === 'cross-site')
+    throw new AiBoundaryError(
+      'INVALID_REQUEST',
+      'Cross-site requests are not allowed.',
+      403
+    );
+
+  const subject = resolveFreeSubject({
+    userId,
+    headers: request.headers,
+    secret: config.ipHashSecret,
+    trustedIpHeader: config.trustedIpHeader,
+    isDevelopment: process.env.NODE_ENV === 'development'
+  });
+  if (!subject) throw freeUnavailableError();
+
+  // The model is fixed: the client's selection must not pick what we pay for.
+  const provider = getCardCaptureProvider(DEFAULT_AI_SELECTION, config.apiKey);
+  return captureWithFreeQuota({
+    subject,
+    input,
+    store: createSupabaseFreeQuotaStore(config),
+    captureCards: captureInput => provider.captureCards(captureInput)
+  });
 }
 
 function toErrorResponse(error: unknown): Response {

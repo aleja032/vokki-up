@@ -8,8 +8,8 @@ export const siteConfig = createLocalizedMessages({
   description: 'Aprende vocabulario en contexto, cinco minutos a la vez.',
   navigation: [
     { label: 'Inicio', href: '/', icon: 'home' },
-    { label: 'Tarjetas', href: '/cards', icon: 'cards' },
-    { label: 'Biblioteca', href: '/cards/word-library', icon: 'library' },
+    { label: 'Mundos', href: '/cards/word-library', icon: 'worlds' },
+    { label: 'Mi mazo', href: '/cards', icon: 'cards' },
     ...(FEATURES.writing
       ? ([{ label: 'Escritura', href: '/writing', icon: 'writing' }] as const)
       : []),
@@ -21,6 +21,8 @@ export const siteMessages = createLocalizedMessages({
   navigationLabel: 'Navegación principal',
   sectionLabel: 'Principal',
   settings: 'Ajustes',
+  startRound: 'Empezar ronda',
+  roundShort: 'Ronda',
   settingsLinkLabel: 'Ajustes y perfil',
   toggleCollapsed: 'Contraer menú',
   toggleExpanded: 'Expandir menú',

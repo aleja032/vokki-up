@@ -1,33 +1,148 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
+@theme inline {
+  --color-mint: var(--mint);
+  --color-mint-soft: var(--mint-soft);
+  --color-coral: var(--coral);
+  --color-coral-soft: var(--coral-soft);
+  --color-brand: var(--brand);
+  --color-nav: var(--nav);
+  --color-track: var(--track);
+  --color-urgency-coral: var(--urgency-coral);
+  --color-urgency-amber: var(--urgency-amber);
+  --color-urgency-green: var(--urgency-green);
+  --color-hero: var(--hero-surface);
+  --color-hero-lavender: var(--hero-lavender);
+  --font-label: var(--font-pixel), monospace;
+  --radius-d-14: var(--radius-14);
+  --radius-d-18: var(--radius-18);
+  --radius-d-22: var(--radius-22);
+  --radius-d-26: var(--radius-26);
+  --radius-d-28: var(--radius-28);
+  --radius-d-30: var(--radius-30);
+  --radius-d-34: var(--radius-34);
+  --radius-d-36: var(--radius-36);
+  --radius-d-40: var(--radius-40);
+  --radius-d-44: var(--radius-44);
+  --radius-d-pill: var(--radius-pill);
+}
+
 :root {
   color-scheme: light;
   --ground: #f7f4ee;
   --surface: #ffffff;
-  --surface-muted: #efebe3;
-  --line: #e2ddd3;
-  --rule: #efebe3;
+  --surface-muted: #f1ede6;
+  --line: #e6e1d8;
+  --rule: #f1ede6;
+  --track: #e6e1d8;
+  --nav: #ffffff;
   --ink: #1b1a2e;
-  --ink-soft: #5b5870;
-  --ink-faint: #777487;
-  --indigo: #4a3ac9;
-  --indigo-strong: #3a2cb0;
-  --indigo-soft: #e9e6fb;
+  --ink-soft: #5b5873;
+  --ink-faint: #6a6784;
+  --indigo: #5b3fe0;
+  --indigo-strong: #4a2fc4;
+  --indigo-soft: #ede8ff;
   --on-indigo: #ffffff;
+  --on-brand: #ffffff;
+  --brand: #7456ff;
+  --brand-line: var(--brand);
   --amber: #f2b53a;
-  --amber-soft: #fcebc4;
-  --amber-ink: #7a4f00;
-  --green: #1f7a52;
-  --green-soft: #ddf2e7;
+  --amber-soft: #ffebd6;
+  --amber-ink: #9a4a00;
+  --green: #0b6e55;
+  --green-soft: #ddf8ef;
+  --mint: #0b6e55;
+  --mint-soft: #ddf8ef;
+  --coral: #b5402d;
+  --coral-soft: #ffe8e3;
   --blue: #135f6e;
   --blue-soft: #d9eef2;
-  --red-soft: #fbe4dd;
-  --red-ink: #a8381f;
-  --card-radius: 24px;
+  --red-soft: #ffe8e3;
+  --red-ink: #b5402d;
+  /* Folder colors (Mi mazo): a closed palette without orange, amber or coral.
+     `ink` draws dots, icons and rings; `soft` the chip behind them. */
+  --folder-indigo: #5b3fe0;
+  --folder-indigo-soft: #ede8ff;
+  --folder-lavender: #a15fd3;
+  --folder-lavender-soft: #f4e8fb;
+  --folder-blue: #2563c9;
+  --folder-blue-soft: #e1ebfb;
+  --folder-teal: #0e7490;
+  --folder-teal-soft: #d8eff5;
+  --folder-green: #3f7d1f;
+  --folder-green-soft: #e6f3d9;
+  --folder-gray: #5b5873;
+  --folder-gray-soft: #ece9e2;
+  --urgency-coral: #ff7a59;
+  --urgency-amber: #ffb84d;
+  --urgency-green: #2fcb9b;
+  /* Memory strength on the home hand and legend (artboard colours, both themes). */
+  --memory-fragile: #ff846f;
+  --memory-learning: #ffb454;
+  --memory-firm: #9b87ff;
+  --memory-mastered: #6ee7c2;
+  --cta-from: #5be8bc;
+  --cta-to: #2fcb9b;
+  --cta-ink: #062b20;
+  --cta-gradient: linear-gradient(135deg, var(--cta-from), var(--cta-to));
+  /* Due states (folders, status filter, tiles, hand cards): violet, ink and
+     mint, never coral or amber. The state is also written next to every dot. */
+  --due-now: var(--brand);
+  --due-soon: var(--ink-soft);
+  --due-safe: var(--mint);
+  --hero-surface: #191531;
+  --hero-lavender: #c3b4ff;
+  --hero-text-soft: #d6d0ea;
+  --hero-accent: #6ee7c2;
+  --hero-star: #ffe9c2;
+  --hero-bubble-bg: #ffffff;
+  --hero-bubble-ink: #1b1a2e;
+  --hero-glow: rgb(116 86 255 / 0.24);
+  --hero-shade-80: rgb(25 21 49 / 0.8);
+  --hero-shade-10: rgb(25 21 49 / 0.1);
+  --hero-shade-95: rgb(25 21 49 / 0.95);
+  --hero-shade-55: rgb(25 21 49 / 0.55);
+  /* Floating word cards of the auth art panel (dark in both themes). */
+  --auth-card-bg: rgb(36 31 70 / 0.92);
+  --auth-card-line: rgb(255 255 255 / 0.14);
+  --auth-card-meaning: #c9c1ee;
+  --on-hero-track: rgb(255 255 255 / 0.2);
+  --shadow-mascot: rgb(0 0 0 / 0.5);
+  --shadow-mascot-soft: rgb(0 0 0 / 0.4);
+  --shadow-bubble: rgb(0 0 0 / 0.3);
+  --shadow-card: rgb(0 0 0 / 0.28);
+  --shadow-nav: rgb(0 0 0 / 0.3);
+  --hover-accent: #7456ff;
+  --hover-accent-glow: rgb(116 86 255 / 0.22);
+  --chart-line: #2a8f6c;
+  --chart-vein: #138a66;
+  --chart-area-top: rgb(47 203 155 / 0.28);
+  --chart-today-fill: rgb(47 203 155 / 0.25);
+  --cta-glow-ring: rgb(47 203 155 / 0.5);
+  --cta-glow: rgb(47 203 155 / 0.35);
+  --cta-fab-glow: rgb(47 203 155 / 0.4);
+  --scrim: rgb(20 20 22 / 0.42);
+  --shadow-dialog: rgb(20 20 22 / 0.28);
+  --theme-light: #f7f4ee;
+  --theme-dark: #0f0d16;
+  --theme-accent: #6ee7c2;
+  --radius-14: 14px;
+  --radius-18: 18px;
+  --radius-22: 22px;
+  --radius-26: 26px;
+  --radius-28: 28px;
+  --radius-30: 30px;
+  --radius-34: 34px;
+  --radius-36: 36px;
+  --radius-40: 40px;
+  --radius-44: 44px;
+  --radius-pill: 999px;
+  --hover-lift: -4px;
+  --card-radius: var(--radius-26);
   --control-radius: 14px;
   --page-max: 1480px;
-  --focus-ring: #4a3ac9;
+  --focus-ring: #5b3fe0;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --hover-duration: 150ms;
   --enter-duration: 200ms;
@@ -50,58 +165,134 @@
 :root[data-theme='dark'],
 .dark {
   color-scheme: dark;
-  --ground: #141416;
-  --surface: #1d1d21;
-  --surface-muted: #26262b;
-  --line: #33333a;
-  --rule: #33333a;
-  --ink: #edebe6;
-  --ink-soft: #a6a3ad;
-  --ink-faint: #86838d;
-  --indigo: #9a91f5;
-  --indigo-strong: #b0a9fa;
-  --indigo-soft: #302d4c;
-  --on-indigo: #141416;
-  --amber: #e3b25a;
-  --amber-soft: #3b3020;
-  --amber-ink: #e3b25a;
-  --green: #67bd91;
-  --green-soft: #1e3429;
+  --ground: #0f0d16;
+  --surface: #1a1724;
+  --surface-muted: #221e2f;
+  --line: #2f2a3f;
+  --rule: #2f2a3f;
+  --track: #2f2a3f;
+  --nav: #14111c;
+  --ink: #f4f1fa;
+  --ink-soft: #a8a2bd;
+  --ink-faint: #8a84a3;
+  --indigo: #c3b4ff;
+  --indigo-strong: #d9cfff;
+  --indigo-soft: #2b2350;
+  --on-indigo: #14102e;
+  --brand: #7456ff;
+  --brand-line: #a99bff;
+  --amber: #ffb877;
+  --amber-soft: #3a2414;
+  --amber-ink: #ffb877;
+  --green: #6ee7c2;
+  --green-soft: #102e29;
+  --mint: #6ee7c2;
+  --mint-soft: #102e29;
+  --coral: #ffab9c;
+  --coral-soft: #36202a;
   --blue: #72bac6;
   --blue-soft: #1d3439;
-  --red-soft: #422821;
-  --red-ink: #f09a7e;
-  --focus-ring: #b0a9fa;
+  --red-soft: #36202a;
+  --red-ink: #ffab9c;
+  --folder-indigo: #9b87ff;
+  --folder-indigo-soft: #2b2350;
+  --folder-lavender: #d19af0;
+  --folder-lavender-soft: #3a2147;
+  --folder-blue: #7aa7f5;
+  --folder-blue-soft: #1c2a47;
+  --folder-teal: #5cc8dd;
+  --folder-teal-soft: #12303a;
+  --folder-green: #9ad46b;
+  --folder-green-soft: #243319;
+  --folder-gray: #a8a2bd;
+  --folder-gray-soft: #2a2636;
+  --focus-ring: #c3b4ff;
+  --hover-accent: #a99bff;
+  --hover-accent-glow: rgb(169 155 255 / 0.22);
   --hover-shadow: 0 6px 18px rgb(0 0 0 / 0.45);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --ground: #141416;
-    --surface: #1d1d21;
-    --surface-muted: #26262b;
-    --line: #33333a;
-    --rule: #33333a;
-    --ink: #edebe6;
-    --ink-soft: #a6a3ad;
-    --ink-faint: #86838d;
-    --indigo: #9a91f5;
-    --indigo-strong: #b0a9fa;
-    --indigo-soft: #302d4c;
-    --on-indigo: #141416;
-    --amber: #e3b25a;
-    --amber-soft: #3b3020;
-    --amber-ink: #e3b25a;
-    --green: #67bd91;
-    --green-soft: #1e3429;
+    --ground: #0f0d16;
+    --surface: #1a1724;
+    --surface-muted: #221e2f;
+    --line: #2f2a3f;
+    --rule: #2f2a3f;
+    --track: #2f2a3f;
+    --nav: #14111c;
+    --ink: #f4f1fa;
+    --ink-soft: #a8a2bd;
+    --ink-faint: #8a84a3;
+    --indigo: #c3b4ff;
+    --indigo-strong: #d9cfff;
+    --indigo-soft: #2b2350;
+    --on-indigo: #14102e;
+    --brand: #7456ff;
+    --brand-line: #a99bff;
+    --amber: #ffb877;
+    --amber-soft: #3a2414;
+    --amber-ink: #ffb877;
+    --green: #6ee7c2;
+    --green-soft: #102e29;
+    --mint: #6ee7c2;
+    --mint-soft: #102e29;
+    --coral: #ffab9c;
+    --coral-soft: #36202a;
     --blue: #72bac6;
     --blue-soft: #1d3439;
-    --red-soft: #422821;
-    --red-ink: #f09a7e;
-    --focus-ring: #b0a9fa;
+    --red-soft: #36202a;
+    --red-ink: #ffab9c;
+    --folder-indigo: #9b87ff;
+    --folder-indigo-soft: #2b2350;
+    --folder-lavender: #d19af0;
+    --folder-lavender-soft: #3a2147;
+    --folder-blue: #7aa7f5;
+    --folder-blue-soft: #1c2a47;
+    --folder-teal: #5cc8dd;
+    --folder-teal-soft: #12303a;
+    --folder-green: #9ad46b;
+    --folder-green-soft: #243319;
+    --folder-gray: #a8a2bd;
+    --folder-gray-soft: #2a2636;
+    --focus-ring: #c3b4ff;
+    --hover-accent: #a99bff;
+    --hover-accent-glow: rgb(169 155 255 / 0.22);
     --hover-shadow: 0 6px 18px rgb(0 0 0 / 0.45);
   }
+}
+
+/* One place that turns a folder color key into the two values components read:
+   --folder-ink (dots, icons, rings) and --folder-bg (the chip behind them). */
+[data-folder-color='indigo'] {
+  --folder-ink: var(--folder-indigo);
+  --folder-bg: var(--folder-indigo-soft);
+}
+
+[data-folder-color='lavender'] {
+  --folder-ink: var(--folder-lavender);
+  --folder-bg: var(--folder-lavender-soft);
+}
+
+[data-folder-color='blue'] {
+  --folder-ink: var(--folder-blue);
+  --folder-bg: var(--folder-blue-soft);
+}
+
+[data-folder-color='teal'] {
+  --folder-ink: var(--folder-teal);
+  --folder-bg: var(--folder-teal-soft);
+}
+
+[data-folder-color='green'] {
+  --folder-ink: var(--folder-green);
+  --folder-bg: var(--folder-green-soft);
+}
+
+[data-folder-color='gray'] {
+  --folder-ink: var(--folder-gray);
+  --folder-bg: var(--folder-gray-soft);
 }
 
 * {
@@ -157,36 +348,6 @@ a:focus-visible {
   border: 1px solid var(--line);
   border-radius: var(--card-radius);
   background: var(--surface);
-}
-
-.primary-action {
-  display: inline-flex;
-  min-height: 52px;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  align-self: flex-start;
-  padding: 0 24px;
-  border-radius: var(--control-radius);
-  background: var(--indigo);
-  color: var(--on-indigo);
-  font-size: 15px;
-  font-weight: 700;
-  transition: var(--hover-transition);
-}
-
-@media (hover: hover) {
-  .primary-action:hover {
-    background: var(--indigo-strong);
-    box-shadow: var(--hover-shadow);
-    color: var(--on-indigo);
-    transform: translateY(var(--lift-1));
-  }
-
-  .primary-action:active {
-    box-shadow: none;
-    transform: none;
-  }
 }
 
 .section-heading {
@@ -307,9 +468,94 @@ a:focus-visible {
     var(--enter-delay, 0ms) backwards;
 }
 
+/* Ambient motion (mascot, sparkles, CTA, glow). Each class opts out below. */
+@keyframes mascot-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+
+  50% {
+    transform: translateY(-9px) rotate(1deg);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes cta-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 var(--cta-glow-ring),
+      0 8px 22px var(--cta-glow);
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 9px transparent,
+      0 8px 22px var(--cta-glow);
+  }
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+.motion-mascot-bob {
+  animation: mascot-bob 4s ease-in-out infinite;
+}
+
+.motion-twinkle {
+  animation: twinkle 2.6s ease-in-out infinite;
+}
+
+.motion-cta-pulse {
+  animation: cta-pulse 2.6s ease-in-out infinite;
+}
+
+.motion-glow {
+  animation: glow 2.4s ease-in-out infinite;
+}
+
+@keyframes float-tag {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+.motion-float-tag {
+  animation: float-tag 4.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .enter-fade,
-  .enter-rise {
+  .enter-rise,
+  .motion-mascot-bob,
+  .motion-twinkle,
+  .motion-cta-pulse,
+  .motion-glow,
+  .motion-float-tag {
     animation: none;
   }
 
@@ -324,38 +570,19 @@ a:focus-visible {
   :root {
     --lift-1: 0px;
     --lift-2: 0px;
+    --hover-lift: 0px;
     --press-scale: 1;
   }
 }
 
+/* Pixel label, same voice as PixelLabel. */
 .eyebrow {
   color: var(--indigo);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.15px;
-}
-
-.secondary-action {
-  display: inline-flex;
-  min-height: 48px;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  padding: 0 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--control-radius);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 600;
-  transition: var(--hover-transition);
-}
-@media (hover: hover) {
-  .secondary-action:hover {
-    border-color: var(--indigo);
-    background: var(--indigo-soft);
-    color: var(--indigo);
-  }
+  font-family: var(--font-pixel), monospace;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 1px;
+  text-transform: uppercase;
 }
 
 .cards-back {
@@ -396,10 +623,9 @@ a:focus-visible {
 .portability-heading h1 {
   margin: 0;
   overflow-wrap: anywhere;
-  font-family: var(--font-display), Georgia, serif;
-  font-size: clamp(29px, 3vw, 37px);
-  font-weight: 600;
-  letter-spacing: -0.7px;
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.8px;
   line-height: 1.1;
 }
 .portability-heading p {
@@ -412,7 +638,7 @@ a:focus-visible {
   width: 48px;
   height: 48px;
   place-items: center;
-  border-radius: 15px;
+  border-radius: var(--radius-18);
   background: var(--indigo-soft);
   color: var(--indigo);
 }
@@ -448,7 +674,7 @@ a:focus-visible {
   gap: 15px;
   padding: 21px;
   border: 1px solid var(--line);
-  border-radius: 19px;
+  border-radius: var(--radius-26);
   background: var(--surface);
 }
 .portability-card__header {
@@ -473,7 +699,7 @@ a:focus-visible {
   margin: 0;
   overflow-wrap: anywhere;
   color: var(--ink-soft);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.5;
 }
 .csv-badge {
@@ -482,13 +708,13 @@ a:focus-visible {
   border-radius: 9px;
   background: var(--green-soft);
   color: var(--green);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 .csv-schema-wrap {
   overflow-x: auto;
   border: 1px solid var(--line);
-  border-radius: 13px;
+  border-radius: var(--radius-18);
 }
 .csv-schema {
   width: 100%;
@@ -499,13 +725,13 @@ a:focus-visible {
 .csv-schema td {
   padding: 11px 12px;
   border-bottom: 1px solid var(--rule);
-  font-size: 11px;
+  font-size: 13px;
   white-space: nowrap;
 }
 .csv-schema th {
   background: var(--ground);
   color: var(--ink-faint);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.5px;
   text-transform: uppercase;
@@ -522,7 +748,7 @@ a:focus-visible {
   background: var(--ground);
   color: var(--indigo-strong);
   font-family: ui-monospace, monospace;
-  font-size: 10px;
+  font-size: 12px;
 }
 .csv-required,
 .csv-optional {
@@ -531,7 +757,7 @@ a:focus-visible {
   border-radius: 999px;
   background: var(--red-soft);
   color: var(--red-ink);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 650;
 }
 .csv-optional {
@@ -543,10 +769,10 @@ a:focus-visible {
   align-items: flex-start;
   gap: 8px;
   padding: 10px 12px;
-  border-radius: 11px;
+  border-radius: var(--radius-14);
   background: var(--indigo-soft);
   color: var(--indigo-strong);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
 }
 .csv-group-note svg {
@@ -568,7 +794,7 @@ a:focus-visible {
   height: 38px;
   flex: 0 0 38px;
   place-items: center;
-  border-radius: 12px;
+  border-radius: var(--radius-14);
   background: var(--indigo-soft);
   color: var(--indigo);
 }
@@ -585,48 +811,25 @@ a:focus-visible {
   white-space: nowrap;
   clip-path: inset(50%);
 }
-.csv-file-button {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: 1px dashed var(--indigo);
-  border-radius: 12px;
-  background: var(--indigo-soft);
-  color: var(--indigo-strong);
-  font-size: 12px;
-  font-weight: 650;
-}
-.csv-file-button {
-  transition: var(--hover-transition);
-}
-@media (hover: hover) {
-  .csv-file-button:hover {
-    background: var(--indigo-soft);
-    box-shadow: var(--hover-shadow);
-    color: var(--indigo-strong);
-  }
-}
 .csv-file-name {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   padding: 9px 11px;
-  border-radius: 10px;
+  border-radius: var(--radius-14);
   background: var(--ground);
 }
 .csv-file-name span {
   flex: 0 0 auto;
   color: var(--ink-faint);
-  font-size: 10px;
+  font-size: 12px;
 }
 .csv-file-name strong {
   min-width: 0;
   overflow: hidden;
   color: var(--ink);
-  font-size: 11px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -636,11 +839,11 @@ a:focus-visible {
   gap: 6px;
   padding: 11px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-18);
   background: var(--surface);
 }
 .csv-validation[data-valid='true'] {
-  border-color: #b7dfc8;
+  border-color: color-mix(in srgb, var(--green) 35%, var(--line));
   background: var(--green-soft);
 }
 .csv-validation__headline {
@@ -654,7 +857,7 @@ a:focus-visible {
   min-width: 0;
   overflow-wrap: anywhere;
   color: var(--ink);
-  font-size: 11px;
+  font-size: 13px;
 }
 .csv-validation li {
   overflow-wrap: anywhere;
@@ -664,7 +867,7 @@ a:focus-visible {
   margin: 0;
   overflow-wrap: anywhere;
   color: var(--ink-soft);
-  font-size: 10px;
+  font-size: 12px;
 }
 .csv-validation ul {
   display: flex;
@@ -673,7 +876,7 @@ a:focus-visible {
   margin: 0;
   padding-left: 16px;
   color: var(--red-ink);
-  font-size: 10px;
+  font-size: 12px;
 }
 .csv-preview {
   display: flex;
@@ -685,11 +888,11 @@ a:focus-visible {
   justify-content: space-between;
   gap: 8px;
   color: var(--ink);
-  font-size: 11px;
+  font-size: 13px;
 }
 .csv-preview__heading span {
   color: var(--ink-faint);
-  font-size: 10px;
+  font-size: 12px;
 }
 .csv-preview__rows {
   display: flex;
@@ -702,8 +905,8 @@ a:focus-visible {
   gap: 7px;
   padding: 9px;
   border: 1px solid var(--line);
-  border-radius: 9px;
-  font-size: 10px;
+  border-radius: var(--radius-14);
+  font-size: 12px;
 }
 .csv-preview__row strong {
   overflow: hidden;
@@ -720,25 +923,14 @@ a:focus-visible {
 .csv-preview__row em {
   overflow: hidden;
   color: var(--indigo);
-  font-size: 9px;
+  font-size: 11px;
   font-style: normal;
   text-overflow: ellipsis;
   white-space: pre;
 }
 .portability-primary {
   width: 100%;
-  min-height: 45px;
   align-self: stretch;
-  justify-content: space-between;
-  padding-inline: 14px;
-  font-size: 12px;
-}
-.portability-primary span {
-  margin-inline: auto;
-}
-.portability-primary:disabled {
-  cursor: not-allowed;
-  opacity: 0.48;
 }
 .portability-status {
   display: flex;
@@ -746,7 +938,7 @@ a:focus-visible {
   gap: 7px;
   margin: 0;
   color: var(--green);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -762,13 +954,13 @@ a:focus-visible {
   gap: 6px;
   padding: 18px;
   border: 1px dashed var(--line);
-  border-radius: 15px;
+  border-radius: var(--radius-22);
   background: var(--ground);
   text-align: center;
 }
 .csv-export-preview > span {
   color: var(--ink-faint);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.8px;
 }
@@ -780,7 +972,7 @@ a:focus-visible {
 .csv-export-preview p {
   margin: 0;
   color: var(--ink-soft);
-  font-size: 10px;
+  font-size: 12px;
 }
 .portability-export {
   width: 100%;
@@ -789,7 +981,7 @@ a:focus-visible {
   margin: 0;
   overflow-wrap: anywhere;
   color: var(--ink-faint);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
 }
 @media (max-width: 950px) {
@@ -810,12 +1002,12 @@ a:focus-visible {
   .csv-schema th,
   .csv-schema td {
     padding: 9px 8px;
-    font-size: 10px;
+    font-size: 12px;
   }
   .csv-preview__row {
     grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.3fr) minmax(0, 0.65fr);
     padding: 8px 6px;
-    font-size: 9px;
+    font-size: 11px;
   }
 }
 
@@ -848,4 +1040,10 @@ select:not([aria-invalid='true']):focus-visible {
     border-color var(--hover-duration) var(--ease-out),
     background-color var(--hover-duration) var(--ease-out),
     box-shadow var(--hover-duration) var(--ease-out);
+}
+.portability-status__link {
+  color: var(--indigo);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
