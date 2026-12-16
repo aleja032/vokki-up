@@ -134,7 +134,7 @@
 }
 
 .prefs-name__row--editing {
-  @apply flex-wrap;
+  @apply mb-1 flex-wrap gap-2.5;
 }
 
 .prefs-name__input {
@@ -158,9 +158,13 @@
   @apply border-(--brand) bg-(--brand) text-(--on-brand);
 }
 
-.prefs-name__input:focus-visible,
+/* Drawn inside the field: an outer ring would overlap the save button and the email. */
+.prefs-name__input:focus-visible {
+  @apply border-(--brand) outline-2 -outline-offset-2 outline-(--focus-ring) outline-solid;
+}
+
 .prefs-name__button:focus-visible {
-  @apply outline-3 outline-offset-3 outline-(--focus-ring) outline-solid;
+  @apply outline-2 outline-offset-2 outline-(--focus-ring) outline-solid;
 }
 
 .prefs-name__error {
